@@ -38,11 +38,14 @@ class CoffeeOrderViewModel extends _$CoffeeOrderViewModel {
         ? existing
         : _newOrder(current.orders, tableNumber);
 
+    // The picture stays with the menu: a copy in every line would fill up the
+    // storage.
+    final newLine = line.copyWith(product: line.product.copyWith(image: null));
     final sameLine = order.lines.firstWhereOrNull(
-      (it) => it.isDraft && it.isSameItemAs(line),
+      (it) => it.isDraft && it.isSameItemAs(newLine),
     );
     final lines = sameLine == null
-        ? [...order.lines, line]
+        ? [...order.lines, newLine]
         : _replaceLine(
             order.lines,
             sameLine.copyWith(quantity: sameLine.quantity + line.quantity),

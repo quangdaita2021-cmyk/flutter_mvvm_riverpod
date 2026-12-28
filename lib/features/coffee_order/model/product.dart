@@ -34,6 +34,8 @@ abstract class Product with _$Product {
     required String name,
     required ProductCategory category,
     required int price,
+
+    /// An asset path, or a data URI for a picture the shop added.
     String? image,
 
     /// False when sold out: shown, but cannot be ordered.

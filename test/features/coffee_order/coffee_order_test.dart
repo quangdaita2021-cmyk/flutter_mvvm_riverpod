@@ -109,6 +109,17 @@ void main() {
       expect(container.read(menuViewModelProvider).value, saved);
     });
 
+    test('a picture is kept in the menu but not copied into orders', () async {
+      final product = _coffee.copyWith(
+        image: Uri.dataFromBytes([1, 2, 3], mimeType: 'image/*').toString(),
+      );
+      await container.read(menuViewModelProvider.notifier).save(product);
+      final id = await viewModel.addLine(OrderLine(id: '1', product: product));
+
+      expect((await savedMenu()).last.image, product.image);
+      expect(state().orderById(id)!.lines.single.product.image, isNull);
+    });
+
     test('a new price leaves orders already taken alone', () async {
       final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
       await container

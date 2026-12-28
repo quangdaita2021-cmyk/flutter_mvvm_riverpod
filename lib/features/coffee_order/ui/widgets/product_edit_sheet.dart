@@ -1,8 +1,12 @@
+import 'dart:ui' show instantiateImageCodec;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../constants/constants.dart';
 import '../../../../extensions/build_context_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../../../../theme/app_colors.dart';
@@ -10,6 +14,7 @@ import '../../../../theme/app_theme.dart';
 import '../../../common/ui/widgets/primary_button.dart';
 import '../../../common/ui/widgets/secondary_button.dart';
 import '../../model/product.dart';
+import 'product_image.dart';
 import 'selectable_chip.dart';
 
 typedef ProductEdit = ({Product product, bool isRemoved});
@@ -26,6 +31,13 @@ class ProductEditSheet extends StatefulWidget {
 }
 
 class _ProductEditSheetState extends State<ProductEditSheet> {
+  /// Pictures are saved with the menu, so they have to be small.
+  static const _maxImageSide = 480.0;
+  static const _maxImageBytes = 700 * 1024;
+
+  late final String _id = widget.product?.id ?? const Uuid().v4();
+  late String? _image = widget.product?.image;
+  bool _isImageFailed = false;
   late final _nameController =
       TextEditingController(text: widget.product?.name);
   late final _priceController =
@@ -45,26 +57,45 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
     super.dispose();
   }
 
-  void _save() {
-    final product = widget.product ??
-        Product(
-          id: const Uuid().v4(),
-          name: _name,
-          category: _category,
-          price: _price,
-        );
-    Navigator.pop<ProductEdit>(
-      context,
-      (
-        product: product.copyWith(
-          name: _name,
-          category: _category,
-          price: _price,
-          isAvailable: _isAvailable,
-        ),
-        isRemoved: false,
-      ),
-    );
+  Product get _edited => Product(
+        id: _id,
+        name: _name,
+        category: _category,
+        price: _price,
+        image: _image,
+        isAvailable: _isAvailable,
+      );
+
+  void _save() => Navigator.pop<ProductEdit>(
+        context,
+        (product: _edited, isRemoved: false),
+      );
+
+  Future<void> _pickImage() async {
+    String? image;
+    var isFailed = false;
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: _maxImageSide,
+        maxHeight: _maxImageSide,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      // Fails for a file that is not a picture.
+      (await instantiateImageCodec(bytes)).dispose();
+      isFailed = bytes.length > _maxImageBytes;
+      image = Uri.dataFromBytes(bytes, mimeType: 'image/*').toString();
+    } catch (error) {
+      debugPrint('${Constants.tag} [ProductEditSheet._pickImage] $error');
+      isFailed = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _isImageFailed = isFailed;
+      if (!isFailed) _image = image;
+    });
   }
 
   @override
@@ -89,6 +120,7 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
             ),
             style: AppTheme.title20.copyWith(color: context.primaryTextColor),
           ),
+          _buildImageRow(),
           _buildField(_nameController, LocaleKeys.productName),
           _buildField(
             _priceController,
@@ -148,6 +180,51 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
       ),
     );
   }
+
+  Widget _buildImageRow() => Row(
+        spacing: 16,
+        children: [
+          SizedBox.square(
+            dimension: 96,
+            child: ProductImage(product: _edited),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextButton.icon(
+                  onPressed: _pickImage,
+                  icon: const Icon(Icons.add_photo_alternate),
+                  label: Text(
+                    context.tr(
+                      _image == null
+                          ? LocaleKeys.addImage
+                          : LocaleKeys.changeImage,
+                    ),
+                    style: AppTheme.title14,
+                  ),
+                ),
+                if (_image != null)
+                  TextButton.icon(
+                    onPressed: () => setState(() => _image = null),
+                    icon: const Icon(Icons.hide_image),
+                    label: Text(
+                      context.tr(LocaleKeys.removeImage),
+                      style: AppTheme.title14,
+                    ),
+                  ),
+                if (_isImageFailed)
+                  Text(
+                    context.tr(LocaleKeys.imageFailed),
+                    style: AppTheme.body12.copyWith(
+                      color: AppColors.rambutan100,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
 
   Widget _buildField(
     TextEditingController controller,

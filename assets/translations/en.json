@@ -193,5 +193,9 @@
   "saveProduct": "Save",
   "removeProduct": "Remove item",
   "removeProductConfirm": "{} will leave the menu. Past orders stay the same.",
-  "menuSaveFailed": "The menu could not be saved on this device. Please try again."
+  "menuSaveFailed": "The menu could not be saved on this device. Please try again.",
+  "addImage": "Choose a picture",
+  "changeImage": "Change picture",
+  "removeImage": "Remove picture",
+  "imageFailed": "This picture cannot be used. Please try another one."
 }

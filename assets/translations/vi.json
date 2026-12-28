@@ -193,5 +193,9 @@
   "saveProduct": "Lưu",
   "removeProduct": "Xóa món",
   "removeProductConfirm": "{} sẽ không còn trong menu. Đơn cũ không thay đổi.",
-  "menuSaveFailed": "Chưa lưu được menu vào máy. Bạn thử lại nhé."
+  "menuSaveFailed": "Chưa lưu được menu vào máy. Bạn thử lại nhé.",
+  "addImage": "Chọn ảnh từ máy",
+  "changeImage": "Đổi ảnh",
+  "removeImage": "Bỏ ảnh",
+  "imageFailed": "Không dùng được ảnh này. Bạn thử ảnh khác nhé."
 }
