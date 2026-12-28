@@ -15,9 +15,9 @@ import '../../common/ui/widgets/material_ink_well.dart';
 import '../model/main_tab.dart';
 
 const List<Widget> _screens = [
+  MenuScreen(),
   TablesScreen(),
   BarScreen(),
-  MenuScreen(),
   ReportScreen(),
 ];
 

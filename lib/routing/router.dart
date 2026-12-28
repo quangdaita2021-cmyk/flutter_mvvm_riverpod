@@ -78,7 +78,7 @@ class SlideRouteTransition extends CustomTransitionPage<void> {
 }
 
 final GoRouter router = GoRouter(
-  // Sign-in is not connected to a backend yet, so the app opens on the tables.
+  // Sign-in is not connected to a backend yet, so the app opens on the menu.
   initialLocation: Routes.main,
   routes: [
     GoRoute(
