@@ -34,6 +34,7 @@ abstract class Product with _$Product {
     required String name,
     required ProductCategory category,
     required int price,
+    String? image,
   }) = _Product;
 
   factory Product.fromJson(Map<String, dynamic> json) =>

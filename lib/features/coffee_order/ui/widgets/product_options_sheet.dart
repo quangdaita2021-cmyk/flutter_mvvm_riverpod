@@ -10,6 +10,7 @@ import '../../../common/ui/widgets/primary_button.dart';
 import '../../model/drink_options.dart';
 import '../../model/order_line.dart';
 import '../../model/product.dart';
+import 'product_image.dart';
 import 'quantity_stepper.dart';
 import 'selectable_chip.dart';
 
@@ -62,11 +63,22 @@ class _ProductOptionsSheetState extends State<ProductOptionsSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 16,
                 children: [
-                  Text(
-                    widget.product.name,
-                    style: AppTheme.title20.copyWith(
-                      color: context.primaryTextColor,
-                    ),
+                  Row(
+                    spacing: 16,
+                    children: [
+                      SizedBox.square(
+                        dimension: 72,
+                        child: ProductImage(product: widget.product),
+                      ),
+                      Expanded(
+                        child: Text(
+                          widget.product.name,
+                          style: AppTheme.title20.copyWith(
+                            color: context.primaryTextColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   if (options != null) ..._buildOptions(options),
                   TextField(

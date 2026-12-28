@@ -4,11 +4,13 @@ import 'package:flutter_mvvm_riverpod/features/coffee_order/model/drink_options.
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/order_line.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/product.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/revenue_report.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/menu_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/order_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/state/coffee_order_state.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/coffee_order_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/widgets/payment_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,6 +41,14 @@ class _FailingRepository implements OrderRepository {
 }
 
 void main() {
+  test('every product on the menu has a bundled picture', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final product in const MenuRepository().getProducts()) {
+      final data = await rootBundle.load(product.image!);
+      expect(data.lengthInBytes, greaterThan(0), reason: product.id);
+    }
+  });
+
   late ProviderContainer container;
   late CoffeeOrderViewModel viewModel;
 
