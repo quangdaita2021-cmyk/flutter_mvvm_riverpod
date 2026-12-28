@@ -35,4 +35,5 @@ class Constants {
   static const String isPremiumUserKey = 'is_premium_user_key';
   static const String lastDayShowPremiumKey = 'last_day_show_premium_key';
   static const String coffeeOrdersKey = 'coffee_orders_key';
+  static const String coffeeMenuKey = 'coffee_menu_key';
 }

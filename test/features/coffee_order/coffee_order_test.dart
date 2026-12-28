@@ -8,6 +8,7 @@ import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/menu_repo
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/order_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/state/coffee_order_state.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/coffee_order_view_model.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/menu_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/widgets/payment_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +44,7 @@ class _FailingRepository implements OrderRepository {
 void main() {
   test('every product on the menu has a bundled picture', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    for (final product in const MenuRepository().getProducts()) {
+    for (final product in sampleProducts) {
       final data = await rootBundle.load(product.image!);
       expect(data.lengthInBytes, greaterThan(0), reason: product.id);
     }
@@ -83,6 +84,39 @@ void main() {
   test('suggests only cash amounts above the total', () {
     expect(suggestCashAmounts(61000), [70000, 100000, 200000, 500000]);
     expect(suggestCashAmounts(500000), [600000]);
+  });
+
+  group('menu', () {
+    Future<List<Product>> savedMenu() => LocalMenuRepository().getProducts();
+
+    test('starts from the sample menu', () async {
+      expect(
+          await container.read(menuViewModelProvider.future), sampleProducts);
+    });
+
+    test('keeps edited, added and removed products', () async {
+      final menu = container.read(menuViewModelProvider.notifier);
+      final edited =
+          sampleProducts.first.copyWith(price: 27000, isAvailable: false);
+      await menu.save(edited);
+      await menu.save(_coffee.copyWith(id: 'new'));
+      await menu.remove(sampleProducts[1].id);
+
+      final saved = await savedMenu();
+      expect(saved.first, edited);
+      expect(saved.last.id, 'new');
+      expect(saved, hasLength(sampleProducts.length));
+      expect(container.read(menuViewModelProvider).value, saved);
+    });
+
+    test('a new price leaves orders already taken alone', () async {
+      final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
+      await container
+          .read(menuViewModelProvider.notifier)
+          .save(_coffee.copyWith(price: 99000));
+
+      expect(state().orderById(id)!.total, 29000);
+    });
   });
 
   group('order', () {

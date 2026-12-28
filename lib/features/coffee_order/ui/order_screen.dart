@@ -15,13 +15,13 @@ import '../model/order_line.dart';
 import '../model/product.dart';
 import '../repository/menu_repository.dart';
 import 'view_model/coffee_order_view_model.dart';
+import 'view_model/menu_view_model.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/order_label.dart';
 import 'widgets/payment_sheet.dart';
-import 'widgets/product_card.dart';
+import 'widgets/product_grid.dart';
 import 'widgets/product_options_sheet.dart';
 import 'widgets/receipt_dialog.dart';
-import 'widgets/selectable_chip.dart';
 import 'widgets/surface_card.dart';
 
 /// Takes the order of a table, or a takeaway order when [tableNumber] is null.
@@ -39,7 +39,6 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   static const _wideLayoutWidth = 800.0;
 
   late String? _orderId = widget.orderId;
-  ProductCategory? _category;
 
   CoffeeOrderViewModel get _viewModel =>
       ref.read(coffeeOrderViewModelProvider.notifier);
@@ -71,7 +70,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _buildMenu()),
+                Expanded(
+                  child: ProductGrid(
+                    products: ref.watch(menuViewModelProvider).value ?? [],
+                    onTap: _addProduct,
+                  ),
+                ),
                 if (isWide)
                   SizedBox(
                     width: 360,
@@ -87,51 +91,6 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       ),
       bottomNavigationBar:
           isWide || order == null ? null : _buildCartBar(order),
-    );
-  }
-
-  Widget _buildMenu() {
-    final products = ref
-        .watch(menuRepositoryProvider)
-        .getProducts()
-        .where((it) => _category == null || it.category == _category)
-        .toList();
-    return Column(
-      children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final category in [null, ...ProductCategory.values])
-                SelectableChip(
-                  label: context.tr(
-                    category?.labelKey ?? LocaleKeys.categoryAll,
-                  ),
-                  isSelected: category == _category,
-                  onTap: () => setState(() => _category = category),
-                ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 200,
-              mainAxisExtent: 176,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-            ),
-            itemCount: products.length,
-            itemBuilder: (context, index) => ProductCard(
-              product: products[index],
-              onTap: () => _addProduct(products[index]),
-            ),
-          ),
-        ),
-      ],
     );
   }
 

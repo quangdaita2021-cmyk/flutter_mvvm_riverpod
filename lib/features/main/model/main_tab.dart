@@ -5,6 +5,7 @@ import '../../../generated/locale_keys.g.dart';
 enum MainTab {
   tables(Icons.table_restaurant, LocaleKeys.menuTables),
   bar(Icons.coffee_maker, LocaleKeys.menuBar),
+  menu(Icons.menu_book, LocaleKeys.menuProducts),
   report(Icons.bar_chart, LocaleKeys.menuReport);
 
   const MainTab(this.iconData, this.labelKey);

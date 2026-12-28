@@ -35,6 +35,9 @@ abstract class Product with _$Product {
     required ProductCategory category,
     required int price,
     String? image,
+
+    /// False when sold out: shown, but cannot be ordered.
+    @Default(true) bool isAvailable,
   }) = _Product;
 
   factory Product.fromJson(Map<String, dynamic> json) =>

@@ -177,5 +177,17 @@
   "topProducts": "Món bán chạy",
   "recentOrders": "Đơn đã thanh toán",
   "reportEmpty": "Chưa có đơn nào được thanh toán",
-  "saveFailed": "Chưa lưu được đơn hàng vào máy. Đừng tắt ứng dụng."
+  "saveFailed": "Chưa lưu được đơn hàng vào máy. Đừng tắt ứng dụng.",
+  "menuProducts": "Menu",
+  "menuSubtitle": "Chạm vào món để sửa",
+  "addProduct": "Thêm món",
+  "editProduct": "Sửa món",
+  "productName": "Tên món",
+  "productPrice": "Giá (đồng)",
+  "productAvailable": "Đang bán",
+  "soldOut": "Hết món",
+  "saveProduct": "Lưu",
+  "removeProduct": "Xóa món",
+  "removeProductConfirm": "{} sẽ không còn trong menu. Đơn cũ không thay đổi.",
+  "menuSaveFailed": "Chưa lưu được menu vào máy. Bạn thử lại nhé."
 }

@@ -7,6 +7,7 @@ import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../coffee_order/ui/bar_screen.dart';
+import '../../coffee_order/ui/menu_screen.dart';
 import '../../coffee_order/ui/report_screen.dart';
 import '../../coffee_order/ui/tables_screen.dart';
 import '../../coffee_order/ui/view_model/coffee_order_view_model.dart';
@@ -16,6 +17,7 @@ import '../model/main_tab.dart';
 const List<Widget> _screens = [
   TablesScreen(),
   BarScreen(),
+  MenuScreen(),
   ReportScreen(),
 ];
 
@@ -55,10 +57,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           bottom: MediaQuery.paddingOf(context).bottom + 8,
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             for (final tab in MainTab.values)
-              _buildNavItem(tab, badge: tab == MainTab.bar ? barCount ?? 0 : 0),
+              Expanded(
+                child: _buildNavItem(
+                  tab,
+                  badge: tab == MainTab.bar ? barCount ?? 0 : 0,
+                ),
+              ),
           ],
         ),
       ),
@@ -77,7 +83,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         });
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+        padding: const EdgeInsets.all(8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

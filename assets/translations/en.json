@@ -177,5 +177,17 @@
   "topProducts": "Best sellers",
   "recentOrders": "Paid orders",
   "reportEmpty": "No paid orders yet",
-  "saveFailed": "Orders could not be saved on this device. Keep the app open."
+  "saveFailed": "Orders could not be saved on this device. Keep the app open.",
+  "menuProducts": "Menu",
+  "menuSubtitle": "Tap an item to edit it",
+  "addProduct": "Add item",
+  "editProduct": "Edit item",
+  "productName": "Item name",
+  "productPrice": "Price (VND)",
+  "productAvailable": "On sale",
+  "soldOut": "Sold out",
+  "saveProduct": "Save",
+  "removeProduct": "Remove item",
+  "removeProductConfirm": "{} will leave the menu. Past orders stay the same.",
+  "menuSaveFailed": "The menu could not be saved on this device. Please try again."
 }
