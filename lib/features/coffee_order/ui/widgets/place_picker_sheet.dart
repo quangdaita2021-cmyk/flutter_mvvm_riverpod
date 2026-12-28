@@ -6,8 +6,8 @@ import '../../../../extensions/build_context_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../common/ui/widgets/secondary_button.dart';
-import '../../repository/menu_repository.dart';
 import '../view_model/coffee_order_view_model.dart';
+import '../view_model/table_view_model.dart';
 import 'place_grid.dart';
 
 /// Pops with the [OrderPlace] to order for, or null when dismissed.
@@ -40,14 +40,16 @@ class PlacePickerSheet extends ConsumerWidget {
               child: SecondaryButton(
                 text: context.tr(LocaleKeys.newTakeaway),
                 icon: Icon(Icons.shopping_bag, color: context.primaryTextColor),
-                onPressed: () => select((orderId: null, tableNumber: null)),
+                onPressed: () => select(
+                  (orderId: null, tableNumber: null, tableName: null),
+                ),
               ),
             ),
             if (state != null)
               Expanded(
                 child: PlaceGrid(
                   state: state,
-                  tableCount: ref.watch(menuRepositoryProvider).tableCount,
+                  tables: ref.watch(tableViewModelProvider).value ?? [],
                   onSelected: select,
                 ),
               ),

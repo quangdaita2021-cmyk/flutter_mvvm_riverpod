@@ -6,6 +6,7 @@ import '../../../../extensions/currency_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
+import '../../model/cafe_table.dart';
 import '../../model/coffee_order.dart';
 import '../state/coffee_order_state.dart';
 import 'order_label.dart';
@@ -13,20 +14,22 @@ import 'surface_card.dart';
 
 /// Where an order goes: a table, or takeaway when [tableNumber] is null.
 /// [orderId] is the order already open there.
-typedef OrderPlace = ({String? orderId, int? tableNumber});
+typedef OrderPlace = ({String? orderId, int? tableNumber, String? tableName});
 
 /// The open takeaway orders and all tables, with what is open at each.
 class PlaceGrid extends StatelessWidget {
   const PlaceGrid({
     super.key,
     required this.state,
-    required this.tableCount,
+    required this.tables,
     required this.onSelected,
+    this.hasTakeaways = true,
   });
 
   final CoffeeOrderState state;
-  final int tableCount;
+  final List<CafeTable> tables;
   final ValueChanged<OrderPlace> onSelected;
+  final bool hasTakeaways;
 
   @override
   Widget build(BuildContext context) {
@@ -39,20 +42,24 @@ class PlaceGrid extends StatelessWidget {
         crossAxisSpacing: 8,
       ),
       children: [
-        for (final order in state.openTakeaways)
+        if (hasTakeaways)
+          for (final order in state.openTakeaways)
+            _PlaceCard(
+              title: context.orderLabel(order),
+              order: order,
+              onTap: () => onSelected(
+                (orderId: order.id, tableNumber: null, tableName: null),
+              ),
+            ),
+        for (final table in tables)
           _PlaceCard(
-            title: context.orderLabel(order),
-            order: order,
-            onTap: () => onSelected((orderId: order.id, tableNumber: null)),
-          ),
-        for (var table = 1; table <= tableCount; table++)
-          _PlaceCard(
-            title: context.placeLabel(table),
-            order: state.openOrderOfTable(table),
+            title: context.placeLabel(table.number, table.name),
+            order: state.openOrderOfTable(table.number),
             onTap: () => onSelected(
               (
-                orderId: state.openOrderOfTable(table)?.id,
-                tableNumber: table,
+                orderId: state.openOrderOfTable(table.number)?.id,
+                tableNumber: table.number,
+                tableName: table.name,
               ),
             ),
           ),

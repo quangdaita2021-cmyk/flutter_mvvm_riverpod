@@ -31,12 +31,13 @@ class CoffeeOrderViewModel extends _$CoffeeOrderViewModel {
     OrderLine line, {
     String? orderId,
     int? tableNumber,
+    String? tableName,
   }) async {
     final current = await future;
     final existing = current.orderById(orderId);
     final order = existing != null && existing.isOpen
         ? existing
-        : _newOrder(current.orders, tableNumber);
+        : _newOrder(current.orders, tableNumber, tableName);
 
     // The picture stays with the menu: a copy in every line would fill up the
     // storage.
@@ -131,7 +132,11 @@ class CoffeeOrderViewModel extends _$CoffeeOrderViewModel {
     return order != null && order.isOpen ? order : null;
   }
 
-  CoffeeOrder _newOrder(List<CoffeeOrder> orders, int? tableNumber) {
+  CoffeeOrder _newOrder(
+    List<CoffeeOrder> orders,
+    int? tableNumber,
+    String? tableName,
+  ) {
     final now = DateTime.now();
     final todayNumbers = orders
         .where((order) => order.createdAt.isSameDay(now))
@@ -140,6 +145,7 @@ class CoffeeOrderViewModel extends _$CoffeeOrderViewModel {
       id: const Uuid().v4(),
       number: (todayNumbers.maxOrNull ?? 0) + 1,
       tableNumber: tableNumber,
+      tableName: tableName,
       createdAt: now,
     );
   }

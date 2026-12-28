@@ -29,6 +29,9 @@ abstract class CoffeeOrder with _$CoffeeOrder {
 
     /// Null for a takeaway order.
     int? tableNumber,
+
+    /// The table's own name when the order was opened, if it had one.
+    String? tableName,
     required DateTime createdAt,
     @Default([]) List<OrderLine> lines,
     @Default(OrderStatus.open) OrderStatus status,

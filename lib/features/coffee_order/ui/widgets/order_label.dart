@@ -6,12 +6,13 @@ import '../../model/coffee_order.dart';
 import '../../model/drink_options.dart';
 
 extension OrderLabelExtension on BuildContext {
-  String placeLabel(int? tableNumber) => tableNumber == null
-      ? tr(LocaleKeys.takeaway)
-      : tr(LocaleKeys.tableName, args: ['$tableNumber']);
+  String placeLabel(int? tableNumber, [String? tableName]) =>
+      tableNumber == null
+          ? tr(LocaleKeys.takeaway)
+          : tableName ?? tr(LocaleKeys.tableName, args: ['$tableNumber']);
 
   String orderLabel(CoffeeOrder order) =>
-      '${placeLabel(order.tableNumber)} • ${order.code}';
+      '${placeLabel(order.tableNumber, order.tableName)} • ${order.code}';
 
   /// Only what differs from a normal small drink, except the size, which the
   /// bar always needs.

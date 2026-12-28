@@ -125,6 +125,7 @@ final GoRouter router = GoRouter(
           OrderScreen(
             orderId: map?['orderId'] as String?,
             tableNumber: map?['tableNumber'] as int?,
+            tableName: map?['tableName'] as String?,
           ),
         );
       },

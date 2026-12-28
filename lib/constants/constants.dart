@@ -36,4 +36,6 @@ class Constants {
   static const String lastDayShowPremiumKey = 'last_day_show_premium_key';
   static const String coffeeOrdersKey = 'coffee_orders_key';
   static const String coffeeMenuKey = 'coffee_menu_key';
+  static const String coffeeTablesKey = 'coffee_tables_key';
+  static const String ownerPinKey = 'owner_pin_key';
 }

@@ -16,8 +16,11 @@ import '../model/product.dart';
 import '../repository/menu_repository.dart';
 import 'view_model/coffee_order_view_model.dart';
 import 'view_model/menu_view_model.dart';
+import 'view_model/owner_view_model.dart';
 import 'widgets/cart_bar.dart';
+import 'widgets/header_button.dart';
 import 'widgets/order_label.dart';
+import 'widgets/owner_button.dart';
 import 'widgets/place_grid.dart';
 import 'widgets/place_picker_sheet.dart';
 import 'widgets/product_edit_sheet.dart';
@@ -54,30 +57,43 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     );
   }
 
-  Widget _buildMenu(List<Product> products) => Column(
-        children: [
-          ScreenHeader(
-            title: context.tr(LocaleKeys.menuProducts),
-            subtitle: context.tr(
-              _isEditing ? LocaleKeys.menuEditHint : LocaleKeys.menuOrderHint,
-            ),
-            action: _isEditing ? _buildEditActions() : _buildEditButton(),
+  Widget _buildMenu(List<Product> products) {
+    final isOwner = ref.watch(isOwnerProvider);
+    final isEditing = _isEditing && isOwner;
+    return Column(
+      children: [
+        ScreenHeader(
+          title: context.tr(LocaleKeys.menuProducts),
+          subtitle: context.tr(
+            isEditing ? LocaleKeys.menuEditHint : LocaleKeys.menuOrderHint,
           ),
-          Expanded(
-            child: ProductGrid(
-              products: products,
-              onTap: _isEditing ? _edit : _order,
-              canTapSoldOut: _isEditing,
-            ),
+          action: isEditing ? _buildEditActions() : _buildActions(isOwner),
+        ),
+        Expanded(
+          child: ProductGrid(
+            products: products,
+            onTap: isEditing ? _edit : _order,
+            canTapSoldOut: isEditing,
           ),
-          if (!_isEditing) _buildCartBar(),
-        ],
-      );
+        ),
+        if (!isEditing) _buildCartBar(),
+      ],
+    );
+  }
 
-  Widget _buildEditButton() => TextButton.icon(
-        onPressed: () => setState(() => _isEditing = true),
-        icon: const Icon(Icons.edit),
-        label: Text(context.tr(LocaleKeys.editMenu), style: AppTheme.title14),
+  Widget _buildActions(bool isOwner) => Row(
+        children: [
+          if (isOwner)
+            TextButton.icon(
+              onPressed: () => setState(() => _isEditing = true),
+              icon: const Icon(Icons.edit),
+              label: Text(
+                context.tr(LocaleKeys.editMenu),
+                style: AppTheme.title14,
+              ),
+            ),
+          const OwnerButton(),
+        ],
       );
 
   Widget _buildEditActions() => Row(
@@ -89,18 +105,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               style: AppTheme.title14,
             ),
           ),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.blueberry100,
-              foregroundColor: AppColors.mono0,
-              padding: const EdgeInsets.all(16),
-            ),
+          HeaderButton(
+            iconData: Icons.add,
+            label: context.tr(LocaleKeys.addProduct),
             onPressed: _edit,
-            icon: const Icon(Icons.add),
-            label: Text(
-              context.tr(LocaleKeys.addProduct),
-              style: AppTheme.title14,
-            ),
           ),
         ],
       );
@@ -119,7 +127,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         setState(() => _orderId = null);
         context.push(
           Routes.coffeeOrder,
-          extra: {'orderId': order.id, 'tableNumber': order.tableNumber},
+          extra: {
+            'orderId': order.id,
+            'tableNumber': order.tableNumber,
+            'tableName': order.tableName,
+          },
         );
       },
       onClose: () => setState(() => _orderId = null),
@@ -141,9 +153,13 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
     final place = await _currentPlace();
     if (place == null) return;
-    final orderId = await ref
-        .read(coffeeOrderViewModelProvider.notifier)
-        .addLine(line, orderId: place.orderId, tableNumber: place.tableNumber);
+    final orderId =
+        await ref.read(coffeeOrderViewModelProvider.notifier).addLine(
+              line,
+              orderId: place.orderId,
+              tableNumber: place.tableNumber,
+              tableName: place.tableName,
+            );
     if (mounted) setState(() => _orderId = orderId);
   }
 
@@ -152,7 +168,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     final order =
         ref.read(coffeeOrderViewModelProvider).value?.orderById(_orderId);
     if (order != null && order.isOpen) {
-      return (orderId: order.id, tableNumber: order.tableNumber);
+      return (
+        orderId: order.id,
+        tableNumber: order.tableNumber,
+        tableName: order.tableName,
+      );
     }
     return showModalBottomSheet<OrderPlace>(
       context: context,

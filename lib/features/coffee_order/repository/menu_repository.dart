@@ -14,8 +14,6 @@ MenuRepository menuRepository(Ref ref) => LocalMenuRepository();
 /// Where the shop's menu is kept. Like the orders, another storage can replace
 /// the local one.
 abstract interface class MenuRepository {
-  int get tableCount;
-
   Future<List<Product>> getProducts();
 
   Future<void> saveProducts(List<Product> products);
@@ -25,9 +23,6 @@ abstract interface class MenuRepository {
 
 /// Keeps the menu on this device only, starting from [sampleProducts].
 class LocalMenuRepository implements MenuRepository {
-  @override
-  int get tableCount => 12;
-
   @override
   Future<List<Product>> getProducts() async {
     final prefs = await SharedPreferences.getInstance();

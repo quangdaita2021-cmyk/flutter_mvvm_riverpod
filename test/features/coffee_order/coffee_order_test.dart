@@ -1,4 +1,6 @@
+import 'package:flutter_mvvm_riverpod/constants/constants.dart';
 import 'package:flutter_mvvm_riverpod/extensions/currency_extension.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/model/cafe_table.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/coffee_order.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/drink_options.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/order_line.dart';
@@ -6,9 +8,12 @@ import 'package:flutter_mvvm_riverpod/features/coffee_order/model/product.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/revenue_report.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/menu_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/order_repository.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/table_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/state/coffee_order_state.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/coffee_order_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/menu_view_model.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/owner_view_model.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/table_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/widgets/payment_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -127,6 +132,76 @@ void main() {
           .save(_coffee.copyWith(price: 99000));
 
       expect(state().orderById(id)!.total, 29000);
+    });
+  });
+
+  group('tables', () {
+    test('keeps added, renamed and removed tables', () async {
+      await container.read(tableViewModelProvider.future);
+      final tables = container.read(tableViewModelProvider.notifier);
+      await tables.save(CafeTable(number: tables.nextNumber, name: 'Sân'));
+      await tables.save(const CafeTable(number: 1, name: 'Cửa sổ'));
+      await tables.remove(2);
+
+      final saved = await LocalTableRepository().getTables();
+      expect(saved, hasLength(LocalTableRepository.sampleTableCount));
+      expect(saved.first.name, 'Cửa sổ');
+      expect(saved.last, const CafeTable(number: 13, name: 'Sân'));
+      expect(saved.map((it) => it.number), isNot(contains(2)));
+    });
+  });
+
+  group('owner', () {
+    late OwnerViewModel owner;
+
+    setUp(() async {
+      owner = container.read(ownerViewModelProvider.notifier);
+      await container.read(ownerViewModelProvider.future);
+    });
+
+    bool isOwner() => container.read(ownerViewModelProvider).value!.isOwner;
+
+    test('starts as staff again after a restart, with the PIN kept', () async {
+      expect(isOwner(), isFalse);
+      expect(await owner.setPin('1234'), isTrue);
+      expect(isOwner(), isTrue);
+
+      final restarted = ProviderContainer();
+      addTearDown(restarted.dispose);
+      final state = await restarted.read(ownerViewModelProvider.future);
+      expect((state.hasPin, state.isOwner), (true, false));
+    });
+
+    test('only the right PIN lets the owner in', () async {
+      await owner.setPin('1234');
+      owner.lock();
+      expect(await owner.unlock('0000'), UnlockResult.wrongPin);
+      expect(isOwner(), isFalse);
+      expect(await owner.unlock('1234'), UnlockResult.unlocked);
+      expect(isOwner(), isTrue);
+    });
+
+    test('staff cannot replace the PIN', () async {
+      await owner.setPin('1234');
+      owner.lock();
+      expect(await owner.setPin('9999'), isFalse);
+      expect(await owner.unlock('9999'), UnlockResult.wrongPin);
+    });
+
+    test('pauses after five wrong PINs, even for the right one', () async {
+      await owner.setPin('1234');
+      owner.lock();
+      for (var i = 0; i < 4; i++) {
+        expect(await owner.unlock('0000'), UnlockResult.wrongPin);
+      }
+      expect(await owner.unlock('0000'), UnlockResult.tooManyAttempts);
+      expect(await owner.unlock('1234'), UnlockResult.tooManyAttempts);
+    });
+
+    test('the PIN is not stored as it is', () async {
+      await owner.setPin('1234');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(Constants.ownerPinKey), isNot(contains('1234')));
     });
   });
 

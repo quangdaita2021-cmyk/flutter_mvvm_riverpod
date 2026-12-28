@@ -11,6 +11,7 @@ import '../../coffee_order/ui/menu_screen.dart';
 import '../../coffee_order/ui/report_screen.dart';
 import '../../coffee_order/ui/tables_screen.dart';
 import '../../coffee_order/ui/view_model/coffee_order_view_model.dart';
+import '../../coffee_order/ui/view_model/owner_view_model.dart';
 import '../../common/ui/widgets/material_ink_well.dart';
 import '../model/main_tab.dart';
 
@@ -29,10 +30,11 @@ class MainScreen extends ConsumerStatefulWidget {
 }
 
 class _MainScreenState extends ConsumerState<MainScreen> {
-  int _currentTabIndex = 0;
+  MainTab _currentTab = MainTab.menu;
 
   @override
   Widget build(BuildContext context) {
+    final isOwner = ref.watch(isOwnerProvider);
     final barCount = ref.watch(
       coffeeOrderViewModelProvider.select((it) => it.value?.barQueue.length),
     );
@@ -47,7 +49,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
     return Scaffold(
       body: IndexedStack(
-        index: _currentTabIndex,
+        index: _currentTab.index,
         children: _screens,
       ),
       bottomNavigationBar: Container(
@@ -59,12 +61,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         child: Row(
           children: [
             for (final tab in MainTab.values)
-              Expanded(
-                child: _buildNavItem(
-                  tab,
-                  badge: tab == MainTab.bar ? barCount ?? 0 : 0,
+              if (isOwner || !tab.isForOwner)
+                Expanded(
+                  child: _buildNavItem(
+                    tab,
+                    badge: tab == MainTab.bar ? barCount ?? 0 : 0,
+                  ),
                 ),
-              ),
           ],
         ),
       ),
@@ -72,14 +75,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   Widget _buildNavItem(MainTab tab, {required int badge}) {
-    final color = _currentTabIndex == tab.index
+    final color = _currentTab == tab
         ? AppColors.blueberry100
         : context.secondaryTextColor;
     return MaterialInkWell(
       radius: 24,
       onTap: () {
         setState(() {
-          _currentTabIndex = tab.index;
+          _currentTab = tab;
         });
       },
       child: Padding(

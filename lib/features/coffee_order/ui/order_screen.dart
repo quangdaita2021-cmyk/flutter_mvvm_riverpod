@@ -14,6 +14,7 @@ import '../model/product.dart';
 import '../repository/menu_repository.dart';
 import 'view_model/coffee_order_view_model.dart';
 import 'view_model/menu_view_model.dart';
+import 'view_model/owner_view_model.dart';
 import 'widgets/cart_bar.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/order_label.dart';
@@ -25,10 +26,16 @@ import 'widgets/surface_card.dart';
 
 /// Takes the order of a table, or a takeaway order when [tableNumber] is null.
 class OrderScreen extends ConsumerStatefulWidget {
-  const OrderScreen({super.key, this.orderId, this.tableNumber});
+  const OrderScreen({
+    super.key,
+    this.orderId,
+    this.tableNumber,
+    this.tableName,
+  });
 
   final String? orderId;
   final int? tableNumber;
+  final String? tableName;
 
   @override
   ConsumerState createState() => _OrderScreenState();
@@ -56,8 +63,8 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       body: Column(
         children: [
           CommonHeader(
-            header: context.placeLabel(widget.tableNumber),
-            action: order == null
+            header: context.placeLabel(widget.tableNumber, widget.tableName),
+            action: order == null || !ref.watch(isOwnerProvider)
                 ? null
                 : IconButton(
                     tooltip: context.tr(LocaleKeys.cancelOrder),
@@ -123,6 +130,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       line,
       orderId: _orderId,
       tableNumber: widget.tableNumber,
+      tableName: widget.tableName,
     );
     if (mounted) setState(() => _orderId = orderId);
   }
