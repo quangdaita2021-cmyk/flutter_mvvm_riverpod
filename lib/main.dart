@@ -47,10 +47,13 @@ void main() async {
   // };
 
   /// Supabase
-  await Supabase.initialize(
-    url: Env.supabaseUrl,
-    anonKey: Env.supabaseAnonKey,
-  );
+  // Orders are kept on the device, so the app also runs without a project.
+  if (Env.supabaseUrl.isNotEmpty) {
+    await Supabase.initialize(
+      url: Env.supabaseUrl,
+      anonKey: Env.supabaseAnonKey,
+    );
+  }
 
   /// Mobile ads
   // MobileAds.instance.initialize();
@@ -74,6 +77,7 @@ void main() async {
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('vi')],
         path: 'assets/translations',
+        startLocale: const Locale('vi'),
         fallbackLocale: const Locale('en'),
         useOnlyLangCode: true,
         child: const MainApp(),
@@ -82,7 +86,7 @@ void main() async {
   );
 }
 
-final supabase = Supabase.instance.client;
+SupabaseClient get supabase => Supabase.instance.client;
 
 class MainApp extends ConsumerWidget {
   const MainApp({super.key});

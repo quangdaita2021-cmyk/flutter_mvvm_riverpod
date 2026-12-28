@@ -17,6 +17,10 @@ extension DateTimeExtension on DateTime {
     return DateFormat('dd/MM/yyyy').format(this);
   }
 
+  String toHHmm() {
+    return DateFormat('HH:mm').format(this);
+  }
+
   bool isSameDay(DateTime other) {
     return year == other.year && month == other.month && day == other.day;
   }

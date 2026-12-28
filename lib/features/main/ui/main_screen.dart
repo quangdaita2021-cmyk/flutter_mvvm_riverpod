@@ -1,21 +1,22 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
 
 import '../../../extensions/build_context_extension.dart';
+import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
+import '../../coffee_order/ui/bar_screen.dart';
+import '../../coffee_order/ui/report_screen.dart';
+import '../../coffee_order/ui/tables_screen.dart';
+import '../../coffee_order/ui/view_model/coffee_order_view_model.dart';
 import '../../common/ui/widgets/material_ink_well.dart';
-import '../../hero_list/ui/hero_list_screen.dart';
-import '../../hero_list/ui/view_model/hero_count_provider.dart';
-import '../../hero_list/ui/view_model/hero_list_view_model.dart';
-import '../../profile/ui/profile_screen.dart';
 import '../model/main_tab.dart';
 
 const List<Widget> _screens = [
-  HeroListScreen(),
-  ProfileScreen(),
+  TablesScreen(),
+  BarScreen(),
+  ReportScreen(),
 ];
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -30,76 +31,44 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final count = ref.watch(heroCountProvider);
+    final barCount = ref.watch(
+      coffeeOrderViewModelProvider.select((it) => it.value?.barQueue.length),
+    );
+    ref.listen(
+      coffeeOrderViewModelProvider.select((it) => it.value?.isSaveFailed),
+      (_, isSaveFailed) {
+        if (isSaveFailed == true) {
+          context.showErrorSnackBar(context.tr(LocaleKeys.saveFailed));
+        }
+      },
+    );
+
     return Scaffold(
-      body: Stack(
-        children: [
-          IndexedStack(
-            index: _currentTabIndex,
-            children: _screens,
-          ),
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: MediaQuery.paddingOf(context).bottom + 16,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      color: context.secondaryWidgetColor,
-                      borderRadius: const BorderRadius.all(Radius.circular(48)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: MainTab.values
-                          .map((tab) => _buildNavItem(tab))
-                          .toList(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  decoration: BoxDecoration(
-                    color: context.secondaryWidgetColor,
-                    borderRadius: const BorderRadius.all(Radius.circular(48)),
-                  ),
-                  child: MaterialInkWell(
-                    radius: 48,
-                    onTap: () async {
-                      final randomHero =
-                          sampleHeroes[count % sampleHeroes.length];
-                      await ref
-                          .read(heroListViewModelProvider.notifier)
-                          .addHero(
-                            name: randomHero.name,
-                            description: randomHero.description,
-                            imageUrl: randomHero.imageUrl,
-                            power: randomHero.power,
-                          );
-                      ref.read(heroCountProvider.notifier).increment();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedAdd01,
-                        color: AppColors.mono100,
-                        size: 32,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      body: IndexedStack(
+        index: _currentTabIndex,
+        children: _screens,
+      ),
+      bottomNavigationBar: Container(
+        color: context.secondaryWidgetColor,
+        padding: EdgeInsets.only(
+          top: 8,
+          bottom: MediaQuery.paddingOf(context).bottom + 8,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            for (final tab in MainTab.values)
+              _buildNavItem(tab, badge: tab == MainTab.bar ? barCount ?? 0 : 0),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildNavItem(MainTab tab) {
-    final isSelected = _currentTabIndex == tab.index;
+  Widget _buildNavItem(MainTab tab, {required int badge}) {
+    final color = _currentTabIndex == tab.index
+        ? AppColors.blueberry100
+        : context.secondaryTextColor;
     return MaterialInkWell(
       radius: 24,
       onTap: () {
@@ -107,24 +76,19 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           _currentTabIndex = tab.index;
         });
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        decoration: BoxDecoration(
-          color: isSelected ? context.secondaryBackgroundColor : null,
-          borderRadius: const BorderRadius.all(Radius.circular(24)),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              tab.iconData,
-              color: isSelected ? AppColors.blueberry100 : null,
+            Badge(
+              isLabelVisible: badge > 0,
+              label: Text('$badge', style: AppTheme.title10),
+              child: Icon(tab.iconData, color: color),
             ),
-            const SizedBox(height: 4),
             Text(
               context.tr(tab.labelKey),
-              style: AppTheme.body12.copyWith(
-                color: isSelected ? AppColors.blueberry100 : null,
-              ),
+              style: AppTheme.title12.copyWith(color: color),
             ),
           ],
         ),

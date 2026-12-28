@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -24,7 +23,7 @@ class SignInWithGoogle extends ConsumerWidget {
           fit: BoxFit.contain,
         ),
       ),
-      text: Platform.isIOS
+      text: defaultTargetPlatform == TargetPlatform.iOS
           ? LocaleKeys.google.tr()
           : LocaleKeys.signInWithGoogle.tr(),
       onPressed: () =>

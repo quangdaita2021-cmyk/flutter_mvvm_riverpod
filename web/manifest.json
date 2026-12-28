@@ -1,11 +1,11 @@
 {
-    "name": "flutter_mvvm_riverpod",
-    "short_name": "flutter_mvvm_riverpod",
+    "name": "Order Cà Phê",
+    "short_name": "Order Cà Phê",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A base Flutter project with MVVM architecture and Riverpod state management.",
+    "description": "Ứng dụng order cho quán cà phê",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

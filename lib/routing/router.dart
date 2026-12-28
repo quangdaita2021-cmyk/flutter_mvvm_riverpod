@@ -6,6 +6,7 @@ import '../features/authentication/ui/otp_screen.dart';
 import '../features/authentication/ui/register_screen.dart';
 import '../features/authentication/ui/sign_in_screen.dart';
 import '../features/authentication/ui/welcome_screen.dart';
+import '../features/coffee_order/ui/order_screen.dart';
 import '../features/main/ui/main_screen.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import '../features/onboarding/ui/splash_screen.dart';
@@ -77,7 +78,8 @@ class SlideRouteTransition extends CustomTransitionPage<void> {
 }
 
 final GoRouter router = GoRouter(
-  initialLocation: Routes.splash,
+  // Sign-in is not connected to a backend yet, so the app opens on the tables.
+  initialLocation: Routes.main,
   routes: [
     GoRoute(
       path: Routes.splash,
@@ -114,6 +116,18 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: Routes.main,
       pageBuilder: (context, state) => state.slidePage(const MainScreen()),
+    ),
+    GoRoute(
+      path: Routes.coffeeOrder,
+      pageBuilder: (context, state) {
+        final map = state.extra as Map?;
+        return state.slidePage(
+          OrderScreen(
+            orderId: map?['orderId'] as String?,
+            tableNumber: map?['tableNumber'] as int?,
+          ),
+        );
+      },
     ),
     GoRoute(
       path: Routes.accountInformation,
