@@ -15,6 +15,8 @@ class TableViewModel extends _$TableViewModel {
   @override
   Future<List<CafeTable>> build() {
     _repository = ref.watch(tableRepositoryProvider);
+    final subscription = _repository.changes.listen((_) => _reload());
+    ref.onDispose(subscription.cancel);
     return _repository.getTables();
   }
 
@@ -22,30 +24,27 @@ class TableViewModel extends _$TableViewModel {
   int get nextNumber =>
       ((state.value ?? []).map((it) => it.number).maxOrNull ?? 0) + 1;
 
-  /// Replaces the table with the same number, or adds [table]. Returns whether
-  /// the tables were saved.
-  Future<bool> save(CafeTable table) async {
-    final tables = [...await future];
-    final index = tables.indexWhere((it) => it.number == table.number);
-    if (index < 0) {
-      tables.add(table);
-    } else {
-      tables[index] = table;
-    }
-    return _save(tables);
-  }
+  /// Replaces the table with the same number, or adds [table]. Returns whether it
+  /// was saved.
+  Future<bool> save(CafeTable table) =>
+      _run(() => _repository.saveTable(table));
 
-  Future<bool> remove(int number) async =>
-      _save((await future).where((it) => it.number != number).toList());
+  Future<bool> remove(int number) =>
+      _run(() => _repository.removeTable(number));
 
-  Future<bool> _save(List<CafeTable> tables) async {
+  Future<bool> _run(Future<void> Function() change) async {
     try {
-      await _repository.saveTables(tables);
-      state = AsyncData(tables);
+      await change();
+      await _reload();
       return true;
     } catch (error) {
-      debugPrint('${Constants.tag} [TableViewModel._save] Error: $error');
+      debugPrint('${Constants.tag} [TableViewModel] Error: $error');
       return false;
     }
+  }
+
+  Future<void> _reload() async {
+    final tables = await _repository.getTables();
+    if (ref.mounted) state = AsyncData(tables);
   }
 }

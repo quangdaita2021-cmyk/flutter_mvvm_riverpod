@@ -217,5 +217,14 @@
   "tableNameLabel": "Tên bàn",
   "tableNameTaken": "Đã có bàn tên này",
   "tableBusy": "Bàn đang có khách. Thanh toán xong mới sửa được.",
-  "tableSaveFailed": "Chưa lưu được bàn vào máy. Bạn thử lại nhé."
+  "tableSaveFailed": "Chưa lưu được bàn vào máy. Bạn thử lại nhé.",
+  "account": "Quán và tài khoản",
+  "password": "Mật khẩu",
+  "signInWrong": "Email hoặc mật khẩu không đúng",
+  "connectionFailed": "Không kết nối được. Bạn kiểm tra mạng rồi thử lại nhé.",
+  "sendFailed": "Chưa gửi được lên máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.",
+  "noShop": "Tài khoản này chưa được thêm vào quán nào. Bạn hỏi chủ quán nhé.",
+  "tryAgain": "Thử lại",
+  "allShops": "Tất cả quán",
+  "revenueByShop": "Doanh thu từng quán"
 }

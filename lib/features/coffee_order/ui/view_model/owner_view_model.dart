@@ -3,16 +3,20 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../constants/constants.dart';
 import '../../repository/owner_pin_repository.dart';
+import '../../repository/session_repository.dart';
 import '../state/owner_state.dart';
+import 'session_view_model.dart';
 
 part 'owner_view_model.g.dart';
 
 enum UnlockResult { unlocked, wrongPin, tooManyAttempts }
 
-/// Whether the owner's screens and buttons are shown.
+/// Whether the owner's screens and buttons are shown: by the person's role once
+/// people sign in, by the PIN while the device keeps its own data.
 @riverpod
-bool isOwner(Ref ref) =>
-    ref.watch(ownerViewModelProvider).value?.isOwner ?? false;
+bool isOwner(Ref ref) => ref.watch(shopClientProvider) == null
+    ? ref.watch(ownerViewModelProvider).value?.isOwner ?? false
+    : ref.watch(currentShopProvider)?.isOwner ?? false;
 
 @Riverpod(keepAlive: true)
 class OwnerViewModel extends _$OwnerViewModel {

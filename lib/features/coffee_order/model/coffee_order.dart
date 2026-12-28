@@ -32,6 +32,9 @@ abstract class CoffeeOrder with _$CoffeeOrder {
 
     /// The table's own name when the order was opened, if it had one.
     String? tableName,
+
+    /// Only in a report that covers several shops.
+    String? shopName,
     required DateTime createdAt,
     @Default([]) List<OrderLine> lines,
     @Default(OrderStatus.open) OrderStatus status,

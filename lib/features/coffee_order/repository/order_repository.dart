@@ -1,43 +1,65 @@
-import 'dart:convert';
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../constants/constants.dart';
 import '../model/coffee_order.dart';
+import '../model/order_line.dart';
+import '../model/revenue_report.dart';
+import '../ui/view_model/session_view_model.dart';
+import 'local_order_repository.dart';
+import 'session_repository.dart';
+import 'supabase_order_repository.dart';
 
 part 'order_repository.g.dart';
 
-@riverpod
-OrderRepository orderRepository(Ref ref) => LocalOrderRepository();
+@Riverpod(keepAlive: true)
+OrderRepository orderRepository(Ref ref) {
+  final client = ref.watch(shopClientProvider);
+  if (client == null) return LocalOrderRepository();
 
-/// Where the orders are kept. Screens only know this interface, so another
-/// storage (Google Sheets, Supabase) can replace the local one.
+  final repository =
+      SupabaseOrderRepository(client, ref.watch(currentShopProvider)?.id);
+  ref.onDispose(repository.dispose);
+  return repository;
+}
+
+/// Where the orders are kept. A change is in the next [getOrders] and in
+/// [changes] once its call completes.
 abstract interface class OrderRepository {
   Future<List<CoffeeOrder>> getOrders();
 
-  Future<void> saveOrders(List<CoffeeOrder> orders);
-}
+  /// The orders after every change, also those made on other devices.
+  Stream<List<CoffeeOrder>> get changes;
 
-/// Keeps the orders on this device only.
-class LocalOrderRepository implements OrderRepository {
-  @override
-  Future<List<CoffeeOrder>> getOrders() async {
-    final prefs = await SharedPreferences.getInstance();
-    final data = prefs.getString(Constants.coffeeOrdersKey);
-    if (data == null) return [];
-    return (jsonDecode(data) as List)
-        .map((json) => CoffeeOrder.fromJson(json))
-        .toList();
-  }
+  /// Adds [line] to the open order [orderId], or to the one open at the table,
+  /// or to a new order. Returns the id of the order that holds the line.
+  Future<String> addLine(
+    OrderLine line, {
+    String? orderId,
+    int? tableNumber,
+    String? tableName,
+  });
 
-  @override
-  Future<void> saveOrders(List<CoffeeOrder> orders) async {
-    final prefs = await SharedPreferences.getInstance();
-    final isSaved = await prefs.setString(
-      Constants.coffeeOrdersKey,
-      jsonEncode(orders),
-    );
-    if (!isSaved) throw Exception('Failed to save orders');
-  }
+  /// Changes how many of a draft line are ordered; 0 removes the line.
+  Future<void> changeQuantity(String orderId, String lineId, int quantity);
+
+  Future<void> sendToBar(String orderId);
+
+  /// Marks one line as made, or all of them when [lineId] is null.
+  Future<void> completeLines(String orderId, {String? lineId});
+
+  /// Closes the order. Anything not sent yet goes to the bar.
+  Future<void> pay(
+    String orderId, {
+    required PaymentMethod method,
+    int? cashReceived,
+  });
+
+  /// Cancels the order and takes it off the bar's queue.
+  Future<void> cancel(String orderId);
+
+  /// Sales of this shop, or of all the owner's shops.
+  Future<RevenueReport> getReport({
+    required DateTime from,
+    required DateTime to,
+    bool isAllShops = false,
+  });
 }

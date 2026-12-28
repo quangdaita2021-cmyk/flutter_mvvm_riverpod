@@ -14,9 +14,12 @@ import '../../common/ui/widgets/loading.dart';
 import '../model/order_line.dart';
 import '../model/product.dart';
 import '../repository/menu_repository.dart';
+import '../repository/session_repository.dart';
 import 'view_model/coffee_order_view_model.dart';
 import 'view_model/menu_view_model.dart';
 import 'view_model/owner_view_model.dart';
+import 'view_model/session_view_model.dart';
+import 'widgets/account_button.dart';
 import 'widgets/cart_bar.dart';
 import 'widgets/header_button.dart';
 import 'widgets/order_label.dart';
@@ -64,9 +67,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       children: [
         ScreenHeader(
           title: context.tr(LocaleKeys.menuProducts),
-          subtitle: context.tr(
-            isEditing ? LocaleKeys.menuEditHint : LocaleKeys.menuOrderHint,
-          ),
+          subtitle: isEditing
+              ? context.tr(LocaleKeys.menuEditHint)
+              : ref.watch(currentShopProvider)?.name ??
+                  context.tr(LocaleKeys.menuOrderHint),
           action: isEditing ? _buildEditActions() : _buildActions(isOwner),
         ),
         Expanded(
@@ -92,7 +96,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 style: AppTheme.title14,
               ),
             ),
-          const OwnerButton(),
+          ref.watch(shopClientProvider) == null
+              ? const OwnerButton()
+              : const AccountButton(),
         ],
       );
 
@@ -160,7 +166,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               tableNumber: place.tableNumber,
               tableName: place.tableName,
             );
-    if (mounted) setState(() => _orderId = orderId);
+    if (mounted && orderId != null) setState(() => _orderId = orderId);
   }
 
   /// The place of the order being taken, or the one picked now.

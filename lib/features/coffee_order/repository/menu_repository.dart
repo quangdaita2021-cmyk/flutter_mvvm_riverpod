@@ -2,27 +2,46 @@ import 'dart:convert';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../constants/constants.dart';
 import '../model/product.dart';
+import '../ui/view_model/session_view_model.dart';
+import 'session_repository.dart';
+import 'table_changes.dart';
 
 part 'menu_repository.g.dart';
 
-@riverpod
-MenuRepository menuRepository(Ref ref) => LocalMenuRepository();
+@Riverpod(keepAlive: true)
+MenuRepository menuRepository(Ref ref) {
+  final client = ref.watch(shopClientProvider);
+  return client == null
+      ? LocalMenuRepository()
+      : SupabaseMenuRepository(client, ref.watch(currentShopProvider)?.id);
+}
 
-/// Where the shop's menu is kept. Like the orders, another storage can replace
-/// the local one.
-abstract interface class MenuRepository {
+/// Where the shop's menu is kept.
+abstract class MenuRepository {
+  const MenuRepository();
+
   Future<List<Product>> getProducts();
 
-  Future<void> saveProducts(List<Product> products);
+  /// Fires when another device changed the menu.
+  Stream<void> get changes;
 
-  List<Topping> getToppings();
+  /// Replaces the product with the same id, or adds [product].
+  Future<void> saveProduct(Product product);
+
+  Future<void> removeProduct(String id);
+
+  List<Topping> getToppings() => _toppings;
 }
 
 /// Keeps the menu on this device only, starting from [sampleProducts].
-class LocalMenuRepository implements MenuRepository {
+class LocalMenuRepository extends MenuRepository {
+  @override
+  Stream<void> get changes => const Stream.empty();
+
   @override
   Future<List<Product>> getProducts() async {
     final prefs = await SharedPreferences.getInstance();
@@ -34,7 +53,22 @@ class LocalMenuRepository implements MenuRepository {
   }
 
   @override
-  Future<void> saveProducts(List<Product> products) async {
+  Future<void> saveProduct(Product product) async {
+    final products = [...await getProducts()];
+    final index = products.indexWhere((it) => it.id == product.id);
+    if (index < 0) {
+      products.add(product);
+    } else {
+      products[index] = product;
+    }
+    await _write(products);
+  }
+
+  @override
+  Future<void> removeProduct(String id) async =>
+      _write((await getProducts()).where((it) => it.id != id).toList());
+
+  Future<void> _write(List<Product> products) async {
     final prefs = await SharedPreferences.getInstance();
     final isSaved = await prefs.setString(
       Constants.coffeeMenuKey,
@@ -42,15 +76,63 @@ class LocalMenuRepository implements MenuRepository {
     );
     if (!isSaved) throw Exception('Failed to save menu');
   }
+}
+
+/// Shares the menu between all devices of the shop.
+class SupabaseMenuRepository extends MenuRepository {
+  const SupabaseMenuRepository(this._client, this._shopId);
+
+  final SupabaseClient _client;
+  final String? _shopId;
 
   @override
-  List<Topping> getToppings() => const [
-        Topping(id: 'tran-chau', name: 'Trân châu', price: 7000),
-        Topping(id: 'thach', name: 'Thạch cà phê', price: 7000),
-        Topping(id: 'kem-muoi', name: 'Kem muối', price: 10000),
-        Topping(id: 'shot', name: 'Thêm shot espresso', price: 10000),
-      ];
+  Stream<void> get changes => _client.tableChanges('products');
+
+  @override
+  Future<List<Product>> getProducts() async {
+    final shopId = _shopId;
+    if (shopId == null) return [];
+    final rows = await _client
+        .from('products')
+        .select()
+        .eq('shop_id', shopId)
+        .order('position', ascending: true)
+        .order('created_at', ascending: true);
+    return [
+      for (final row in rows)
+        Product(
+          id: row['id'],
+          name: row['name'],
+          category: ProductCategory.values.byName(row['category']),
+          price: row['price'],
+          image: row['image'],
+          isAvailable: row['is_available'],
+        ),
+    ];
+  }
+
+  @override
+  Future<void> saveProduct(Product product) => _client.from('products').upsert({
+        'shop_id': _shopId,
+        'id': product.id,
+        'name': product.name,
+        'category': product.category.name,
+        'price': product.price,
+        'image': product.image,
+        'is_available': product.isAvailable,
+      });
+
+  @override
+  Future<void> removeProduct(String id) =>
+      _client.from('products').delete().eq('shop_id', _shopId!).eq('id', id);
 }
+
+const _toppings = [
+  Topping(id: 'tran-chau', name: 'Trân châu', price: 7000),
+  Topping(id: 'thach', name: 'Thạch cà phê', price: 7000),
+  Topping(id: 'kem-muoi', name: 'Kem muối', price: 10000),
+  Topping(id: 'shot', name: 'Thêm shot espresso', price: 10000),
+];
 
 /// The menu before the shop has changed anything.
 const sampleProducts = [

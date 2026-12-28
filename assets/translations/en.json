@@ -217,5 +217,14 @@
   "tableNameLabel": "Table name",
   "tableNameTaken": "Another table has this name",
   "tableBusy": "This table has an open order. Close it first.",
-  "tableSaveFailed": "The tables could not be saved on this device. Please try again."
+  "tableSaveFailed": "The tables could not be saved on this device. Please try again.",
+  "account": "Shops and account",
+  "password": "Password",
+  "signInWrong": "Wrong email or password",
+  "connectionFailed": "Could not connect. Check your internet and try again.",
+  "sendFailed": "That did not reach the server. Check your internet and try again.",
+  "noShop": "This account does not belong to a shop yet. Please ask the owner.",
+  "tryAgain": "Try again",
+  "allShops": "All shops",
+  "revenueByShop": "Revenue by shop"
 }

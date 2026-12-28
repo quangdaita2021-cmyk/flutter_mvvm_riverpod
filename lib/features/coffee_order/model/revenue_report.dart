@@ -14,15 +14,25 @@ class ProductSales {
   final int revenue;
 }
 
-/// Sales figures of the orders paid from [from] until just before [to].
+class ShopSales {
+  const ShopSales({required this.name, required this.revenue});
+
+  final String name;
+  final int revenue;
+}
+
+/// Sales figures of a period.
 class RevenueReport {
-  RevenueReport._({
-    required this.orders,
+  const RevenueReport({
+    required this.orderCount,
     required this.revenue,
     required this.cashRevenue,
     required this.topProducts,
+    required this.recentOrders,
+    this.shops = const [],
   });
 
+  /// Counts the orders paid from [from] until just before [to].
   factory RevenueReport.fromOrders(
     Iterable<CoffeeOrder> allOrders, {
     required DateTime from,
@@ -40,8 +50,9 @@ class RevenueReport {
         .expand((order) => order.lines)
         .groupListsBy((line) => line.product.id);
 
-    return RevenueReport._(
-      orders: orders,
+    return RevenueReport(
+      orderCount: orders.length,
+      recentOrders: orders,
       revenue: orders.map((order) => order.total).sum,
       cashRevenue: orders
           .where((order) => order.paymentMethod == PaymentMethod.cash)
@@ -59,16 +70,20 @@ class RevenueReport {
     );
   }
 
-  /// Newest first.
-  final List<CoffeeOrder> orders;
+  final int orderCount;
   final int revenue;
   final int cashRevenue;
 
   /// Best seller first.
   final List<ProductSales> topProducts;
 
+  /// Newest first.
+  final List<CoffeeOrder> recentOrders;
+
+  /// Every shop's share, only when the report covers several.
+  final List<ShopSales> shops;
+
   int get transferRevenue => revenue - cashRevenue;
 
-  int get averageOrder =>
-      orders.isEmpty ? 0 : (revenue / orders.length).round();
+  int get averageOrder => orderCount == 0 ? 0 : (revenue / orderCount).round();
 }

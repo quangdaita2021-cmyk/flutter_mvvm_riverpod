@@ -7,6 +7,7 @@ import '../features/authentication/ui/register_screen.dart';
 import '../features/authentication/ui/sign_in_screen.dart';
 import '../features/authentication/ui/welcome_screen.dart';
 import '../features/coffee_order/ui/order_screen.dart';
+import '../features/coffee_order/ui/shop_gate.dart';
 import '../features/main/ui/main_screen.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import '../features/onboarding/ui/splash_screen.dart';
@@ -78,7 +79,7 @@ class SlideRouteTransition extends CustomTransitionPage<void> {
 }
 
 final GoRouter router = GoRouter(
-  // Sign-in is not connected to a backend yet, so the app opens on the menu.
+  // ShopGate asks people to sign in, once there is a project to sign in to.
   initialLocation: Routes.main,
   routes: [
     GoRoute(
@@ -115,7 +116,8 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: Routes.main,
-      pageBuilder: (context, state) => state.slidePage(const MainScreen()),
+      pageBuilder: (context, state) =>
+          state.slidePage(const ShopGate(child: MainScreen())),
     ),
     GoRoute(
       path: Routes.coffeeOrder,

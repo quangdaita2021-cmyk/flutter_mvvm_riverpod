@@ -6,6 +6,7 @@ import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
+import '../../coffee_order/repository/session_repository.dart';
 import '../../coffee_order/ui/bar_screen.dart';
 import '../../coffee_order/ui/menu_screen.dart';
 import '../../coffee_order/ui/report_screen.dart';
@@ -42,7 +43,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       coffeeOrderViewModelProvider.select((it) => it.value?.isSaveFailed),
       (_, isSaveFailed) {
         if (isSaveFailed == true) {
-          context.showErrorSnackBar(context.tr(LocaleKeys.saveFailed));
+          context.showErrorSnackBar(context.tr(
+              ref.read(shopClientProvider) == null
+                  ? LocaleKeys.saveFailed
+                  : LocaleKeys.sendFailed));
         }
       },
     );
@@ -50,7 +54,12 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _currentTab.index,
-        children: _screens,
+        children: [
+          for (final tab in MainTab.values)
+            isOwner || !tab.isForOwner
+                ? _screens[tab.index]
+                : const SizedBox.shrink(),
+        ],
       ),
       bottomNavigationBar: Container(
         color: context.secondaryWidgetColor,

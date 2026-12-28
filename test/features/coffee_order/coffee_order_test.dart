@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_mvvm_riverpod/constants/constants.dart';
 import 'package:flutter_mvvm_riverpod/extensions/currency_extension.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/cafe_table.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_mvvm_riverpod/features/coffee_order/model/drink_options.
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/order_line.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/product.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/model/revenue_report.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/local_order_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/menu_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/order_repository.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/repository/table_repository.dart';
@@ -13,6 +16,7 @@ import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/state/coffee_orde
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/coffee_order_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/menu_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/owner_view_model.dart';
+import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/revenue_report_provider.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/view_model/table_view_model.dart';
 import 'package:flutter_mvvm_riverpod/features/coffee_order/ui/widgets/payment_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,13 +41,33 @@ const _pearl = Topping(id: 'pearl', name: 'Trân châu', price: 7000);
 OrderLine _coffeeLine(String id, {DrinkSize size = DrinkSize.small}) =>
     OrderLine(id: id, product: _coffee, options: DrinkOptions(size: size));
 
-class _FailingRepository implements OrderRepository {
+class _FailingRepository extends LocalOrderRepository {
   @override
-  Future<List<CoffeeOrder>> getOrders() async => [];
+  Future<void> writeOrders(List<CoffeeOrder> orders) =>
+      throw Exception('disk full');
+}
+
+/// Stands for a shop whose own orders stay as they are while another one sells.
+class _OtherShopRepository extends LocalOrderRepository {
+  final otherShop = StreamController<List<CoffeeOrder>>.broadcast(sync: true);
+  int revenue = 0;
 
   @override
-  Future<void> saveOrders(List<CoffeeOrder> orders) =>
-      throw Exception('disk full');
+  Stream<List<CoffeeOrder>> get changes => otherShop.stream;
+
+  @override
+  Future<RevenueReport> getReport({
+    required DateTime from,
+    required DateTime to,
+    bool isAllShops = false,
+  }) async =>
+      RevenueReport(
+        orderCount: 1,
+        revenue: revenue,
+        cashRevenue: 0,
+        topProducts: [],
+        recentOrders: [],
+      );
 }
 
 void main() {
@@ -119,14 +143,15 @@ void main() {
         image: Uri.dataFromBytes([1, 2, 3], mimeType: 'image/*').toString(),
       );
       await container.read(menuViewModelProvider.notifier).save(product);
-      final id = await viewModel.addLine(OrderLine(id: '1', product: product));
+      final id =
+          (await viewModel.addLine(OrderLine(id: '1', product: product)))!;
 
       expect((await savedMenu()).last.image, product.image);
       expect(state().orderById(id)!.lines.single.product.image, isNull);
     });
 
     test('a new price leaves orders already taken alone', () async {
-      final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
+      final id = (await viewModel.addLine(_coffeeLine('1'), tableNumber: 3))!;
       await container
           .read(menuViewModelProvider.notifier)
           .save(_coffee.copyWith(price: 99000));
@@ -207,7 +232,7 @@ void main() {
 
   group('order', () {
     test('same drink shares a line, another size gets its own', () async {
-      final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
+      final id = (await viewModel.addLine(_coffeeLine('1'), tableNumber: 3))!;
       await viewModel.addLine(_coffeeLine('2'), orderId: id);
       await viewModel.addLine(
         _coffeeLine('3', size: DrinkSize.large),
@@ -220,7 +245,7 @@ void main() {
     });
 
     test('a drink already at the bar is not changed by a new one', () async {
-      final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
+      final id = (await viewModel.addLine(_coffeeLine('1'), tableNumber: 3))!;
       await viewModel.sendToBar(id);
       await viewModel.addLine(_coffeeLine('2'), orderId: id);
       await viewModel.changeQuantity(id, '1', 5);
@@ -232,14 +257,14 @@ void main() {
     });
 
     test('removing the last line frees the table', () async {
-      final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
+      final id = (await viewModel.addLine(_coffeeLine('1'), tableNumber: 3))!;
       await viewModel.changeQuantity(id, '1', 0);
 
       expect(state().openOrderOfTable(3), isNull);
     });
 
     test('takeaway paid first still reaches the bar', () async {
-      final id = await viewModel.addLine(_coffeeLine('1'));
+      final id = (await viewModel.addLine(_coffeeLine('1')))!;
       expect(state().openTakeaways, hasLength(1));
       await viewModel.pay(
         id,
@@ -257,7 +282,7 @@ void main() {
     });
 
     test('cancelling takes the order off the bar and the table', () async {
-      final id = await viewModel.addLine(_coffeeLine('1'), tableNumber: 3);
+      final id = (await viewModel.addLine(_coffeeLine('1'), tableNumber: 3))!;
       await viewModel.sendToBar(id);
       await viewModel.cancel(id);
 
@@ -266,22 +291,24 @@ void main() {
     });
 
     test('numbers go up within the day', () async {
-      final first = await viewModel.addLine(_coffeeLine('1'), tableNumber: 1);
-      final second = await viewModel.addLine(_coffeeLine('2'), tableNumber: 2);
+      final first =
+          (await viewModel.addLine(_coffeeLine('1'), tableNumber: 1))!;
+      final second =
+          (await viewModel.addLine(_coffeeLine('2'), tableNumber: 2))!;
 
       expect(state().orderById(first)!.code, '#001');
       expect(state().orderById(second)!.code, '#002');
     });
 
     test('orders are back after a restart', () async {
-      final id = await viewModel.addLine(
+      final id = (await viewModel.addLine(
         const OrderLine(
           id: '1',
           product: _coffee,
           options: DrinkOptions(toppings: [_pearl]),
         ),
         tableNumber: 3,
-      );
+      ))!;
       await viewModel.sendToBar(id);
 
       expect(await LocalOrderRepository().getOrders(), state().orders);
@@ -342,7 +369,7 @@ void main() {
       to: DateTime(2026, 1, 3),
     );
 
-    expect(report.orders.map((it) => it.id), ['b', 'a']);
+    expect(report.recentOrders.map((it) => it.id), ['b', 'a']);
     expect(report.revenue, 103000 * 2);
     expect(report.cashRevenue, 103000);
     expect(report.transferRevenue, 103000);
@@ -351,5 +378,20 @@ void main() {
       report.topProducts.map((it) => (it.name, it.quantity, it.revenue)),
       [('Cà phê sữa', 4, 116000), ('Tiramisu', 2, 90000)],
     );
+  });
+
+  test('the report follows sales of another shop', () async {
+    final repository = _OtherShopRepository();
+    final container = ProviderContainer(
+      overrides: [orderRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    final report = revenueReportProvider(days: 1, isAllShops: true);
+    container.listen(report, (_, __) {});
+    expect((await container.read(report.future)).revenue, 0);
+
+    repository.revenue = 39000;
+    repository.otherShop.add([]);
+    expect((await container.read(report.future)).revenue, 39000);
   });
 }

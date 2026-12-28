@@ -132,7 +132,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       tableNumber: widget.tableNumber,
       tableName: widget.tableName,
     );
-    if (mounted) setState(() => _orderId = orderId);
+    if (mounted && orderId != null) setState(() => _orderId = orderId);
   }
 
   void _showCart() {
@@ -172,8 +172,8 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   }
 
   Future<void> _sendToBar(CoffeeOrder order) async {
-    await _viewModel.sendToBar(order.id);
-    if (mounted) context.pop();
+    final isSent = await _viewModel.sendToBar(order.id);
+    if (mounted && isSent) context.pop();
   }
 
   Future<void> _pay(CoffeeOrder order) async {
@@ -186,14 +186,14 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     );
     if (payment == null) return;
 
-    await _viewModel.pay(
+    final isPaid = await _viewModel.pay(
       order.id,
       method: payment.method,
       cashReceived: payment.cashReceived,
     );
     final paidOrder =
         ref.read(coffeeOrderViewModelProvider).value?.orderById(order.id);
-    if (!mounted || paidOrder == null) return;
+    if (!mounted || !isPaid || paidOrder == null) return;
     await showDialog<void>(
       context: context,
       builder: (_) => ReceiptDialog(order: paidOrder),

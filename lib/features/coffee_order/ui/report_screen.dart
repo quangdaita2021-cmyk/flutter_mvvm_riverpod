@@ -8,8 +8,10 @@ import '../../../extensions/date_time_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
+import '../../common/ui/widgets/loading.dart';
 import '../model/revenue_report.dart';
-import 'view_model/coffee_order_view_model.dart';
+import 'view_model/revenue_report_provider.dart';
+import 'view_model/session_view_model.dart';
 import 'widgets/empty_message.dart';
 import 'widgets/order_label.dart';
 import 'widgets/receipt_dialog.dart';
@@ -39,15 +41,20 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
   static const _topProductCount = 5;
 
   _Period _period = _Period.today;
+  bool _isAllShops = true;
 
   @override
   Widget build(BuildContext context) {
-    final orders = ref.watch(coffeeOrderViewModelProvider).value?.orders ?? [];
-    final now = DateTime.now();
-    final report = RevenueReport.fromOrders(
-      orders,
-      from: DateTime(now.year, now.month, now.day - _period.days + 1),
-      to: DateTime(now.year, now.month, now.day + 1),
+    final canCompareShops =
+        (ref.watch(sessionViewModelProvider).value?.shops ?? [])
+                .where((shop) => shop.isOwner)
+                .length >
+            1;
+    final report = ref.watch(
+      revenueReportProvider(
+        days: _period.days,
+        isAllShops: canCompareShops && _isAllShops,
+      ),
     );
     return Scaffold(
       backgroundColor: context.secondaryBackgroundColor,
@@ -67,18 +74,44 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               ],
             ),
           ),
+          if (canCompareShops)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Row(spacing: 8, children: _buildShopChips()),
+            ),
           Expanded(
-            child: report.orders.isEmpty
-                ? EmptyMessage(
-                    iconData: Icons.bar_chart,
-                    text: context.tr(LocaleKeys.reportEmpty),
-                  )
-                : _buildReport(report),
+            child: report.when(
+              skipLoadingOnReload: true,
+              data: (report) => report.orderCount == 0
+                  ? EmptyMessage(
+                      iconData: Icons.bar_chart,
+                      text: context.tr(LocaleKeys.reportEmpty),
+                    )
+                  : _buildReport(report),
+              loading: () => const Center(child: Loading()),
+              error: (_, __) => EmptyMessage(
+                iconData: Icons.cloud_off,
+                text: context.tr(LocaleKeys.connectionFailed),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
+
+  List<Widget> _buildShopChips() => [
+        SelectableChip(
+          label: context.tr(LocaleKeys.allShops),
+          isSelected: _isAllShops,
+          onTap: () => setState(() => _isAllShops = true),
+        ),
+        SelectableChip(
+          label: ref.watch(currentShopProvider)?.name ?? '',
+          isSelected: !_isAllShops,
+          onTap: () => setState(() => _isAllShops = false),
+        ),
+      ];
 
   Widget _buildReport(RevenueReport report) {
     return Align(
@@ -101,7 +134,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                   ),
                   Text(
                     '${context.tr(LocaleKeys.orderCount)}: '
-                    '${report.orders.length}',
+                    '${report.orderCount}',
                     style: AppTheme.body14.copyWith(
                       color: context.secondaryTextColor,
                     ),
@@ -121,6 +154,18 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                 ],
               ),
             ),
+            if (report.shops.isNotEmpty) ...[
+              _buildSectionTitle(LocaleKeys.revenueByShop),
+              SurfaceCard(
+                child: Column(
+                  spacing: 8,
+                  children: [
+                    for (final shop in report.shops)
+                      TotalRow(label: shop.name, amount: shop.revenue),
+                  ],
+                ),
+              ),
+            ],
             _buildSectionTitle(LocaleKeys.topProducts),
             SurfaceCard(
               child: Column(
@@ -135,7 +180,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               ),
             ),
             _buildSectionTitle(LocaleKeys.recentOrders),
-            for (final order in report.orders)
+            for (final order in report.recentOrders)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: SurfaceCard(
@@ -144,8 +189,11 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                     builder: (_) => ReceiptDialog(order: order),
                   ),
                   child: TotalRow(
-                    label: '${order.paidAt!.toHHmm()} • '
-                        '${context.orderLabel(order)}',
+                    label: [
+                      order.paidAt!.toHHmm(),
+                      if (order.shopName != null) order.shopName,
+                      context.orderLabel(order),
+                    ].join(' • '),
                     amount: order.total,
                   ),
                 ),

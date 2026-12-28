@@ -47,7 +47,7 @@ void main() async {
   // };
 
   /// Supabase
-  // Orders are kept on the device, so the app also runs without a project.
+  // Without a project the orders stay on the device; see shopClientProvider.
   if (Env.supabaseUrl.isNotEmpty) {
     await Supabase.initialize(
       url: Env.supabaseUrl,
