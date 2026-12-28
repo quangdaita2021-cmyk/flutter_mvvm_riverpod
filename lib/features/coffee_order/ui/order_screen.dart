@@ -4,10 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../extensions/build_context_extension.dart';
-import '../../../extensions/currency_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/app_theme.dart';
 import '../../common/ui/widgets/common_dialog.dart';
 import '../../common/ui/widgets/common_header.dart';
 import '../model/coffee_order.dart';
@@ -16,6 +14,7 @@ import '../model/product.dart';
 import '../repository/menu_repository.dart';
 import 'view_model/coffee_order_view_model.dart';
 import 'view_model/menu_view_model.dart';
+import 'widgets/cart_bar.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/order_label.dart';
 import 'widgets/payment_sheet.dart';
@@ -89,8 +88,13 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           ),
         ],
       ),
-      bottomNavigationBar:
-          isWide || order == null ? null : _buildCartBar(order),
+      bottomNavigationBar: isWide || order == null
+          ? null
+          : CartBar(
+              itemCount: order.itemCount,
+              total: order.total,
+              onTap: _showCart,
+            ),
     );
   }
 
@@ -100,34 +104,6 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
             _viewModel.changeQuantity(order!.id, line.id, quantity),
         onSendToBar: () => _sendToBar(order!),
         onPay: () => _pay(order!),
-      );
-
-  Widget _buildCartBar(CoffeeOrder order) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: SurfaceCard(
-            color: AppColors.blueberry100,
-            onTap: _showCart,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${context.tr(
-                      LocaleKeys.itemCount,
-                      args: ['${order.itemCount}'],
-                    )} • ${order.total.toVnd()}',
-                    style: AppTheme.title16.copyWith(color: AppColors.mono0),
-                  ),
-                ),
-                Text(
-                  context.tr(LocaleKeys.viewCart),
-                  style: AppTheme.title14.copyWith(color: AppColors.mono0),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.mono0),
-              ],
-            ),
-          ),
-        ),
       );
 
   Future<void> _addProduct(Product product) async {
