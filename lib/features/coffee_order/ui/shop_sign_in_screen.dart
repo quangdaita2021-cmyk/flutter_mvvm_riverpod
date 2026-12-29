@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
-import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../common/ui/widgets/primary_button.dart';
 import 'view_model/session_view_model.dart';
+import 'widgets/bean_tile.dart';
+import 'widgets/paper_ticket.dart';
+import 'widgets/phin_glass.dart';
 
 /// Signs in with the account that the shop's owner handed out.
 class ShopSignInScreen extends ConsumerStatefulWidget {
@@ -59,54 +61,60 @@ class _ShopSignInScreenState extends ConsumerState<ShopSignInScreen> {
   Widget build(BuildContext context) {
     final errorKey = _errorKey;
     return Scaffold(
-      backgroundColor: context.secondaryBackgroundColor,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: [
-                  const Icon(
-                    Icons.coffee,
-                    size: 64,
-                    color: AppColors.blueberry100,
-                  ),
-                  Text(
-                    context.tr(LocaleKeys.signIn),
-                    textAlign: TextAlign.center,
-                    style: AppTheme.title24.copyWith(
-                      color: context.primaryTextColor,
+      body: TileWall(
+        tileSize: 96,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: PaperTicket(
+                isTornOnTop: true,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 16,
+                      children: [
+                        const Center(
+                          child: PhinGlass(level: 0.6, height: 112),
+                        ),
+                        Text(
+                          context.tr(LocaleKeys.signIn),
+                          textAlign: TextAlign.center,
+                          style: AppTheme.title32.copyWith(
+                            color: context.primaryTextColor,
+                          ),
+                        ),
+                        _buildField(
+                          _emailController,
+                          LocaleKeys.email,
+                          autofillHint: AutofillHints.username,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        _buildField(
+                          _passwordController,
+                          LocaleKeys.password,
+                          autofillHint: AutofillHints.password,
+                          isPassword: true,
+                        ),
+                        if (errorKey != null)
+                          Text(
+                            context.tr(errorKey),
+                            style: AppTheme.title14.copyWith(
+                              color: context.alertTextColor,
+                            ),
+                          ),
+                        PrimaryButton(
+                          text: context.tr(LocaleKeys.signIn),
+                          isEnable: _canSignIn,
+                          onPressed: _signIn,
+                        ),
+                      ],
                     ),
                   ),
-                  _buildField(
-                    _emailController,
-                    LocaleKeys.email,
-                    autofillHint: AutofillHints.username,
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                  _buildField(
-                    _passwordController,
-                    LocaleKeys.password,
-                    autofillHint: AutofillHints.password,
-                    isPassword: true,
-                  ),
-                  if (errorKey != null)
-                    Text(
-                      context.tr(errorKey),
-                      style: AppTheme.title14.copyWith(
-                        color: AppColors.rambutan100,
-                      ),
-                    ),
-                  PrimaryButton(
-                    text: context.tr(LocaleKeys.signIn),
-                    isEnable: _canSignIn,
-                    onPressed: _signIn,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -136,7 +144,7 @@ class _ShopSignInScreenState extends ConsumerState<ShopSignInScreen> {
         decoration: InputDecoration(
           labelText: context.tr(labelKey),
           labelStyle: AppTheme.body14,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         ),
       );
 }

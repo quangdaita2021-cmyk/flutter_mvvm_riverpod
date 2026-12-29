@@ -8,12 +8,12 @@ import '../../../extensions/date_time_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
-import '../../common/ui/widgets/loading.dart';
 import '../model/revenue_report.dart';
 import 'view_model/revenue_report_provider.dart';
 import 'view_model/session_view_model.dart';
 import 'widgets/empty_message.dart';
 import 'widgets/order_label.dart';
+import 'widgets/phin_glass.dart';
 import 'widgets/receipt_dialog.dart';
 import 'widgets/screen_header.dart';
 import 'widgets/selectable_chip.dart';
@@ -62,35 +62,37 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         children: [
           ScreenHeader(
             title: context.tr(LocaleKeys.menuReport),
-            action: Row(
-              spacing: 8,
-              children: [
-                for (final period in _Period.values)
-                  SelectableChip(
-                    label: context.tr(period.labelKey),
-                    isSelected: period == _period,
-                    onTap: () => setState(() => _period = period),
-                  ),
-              ],
+            bottom: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final period in _Period.values)
+                    SelectableChip(
+                      label: context.tr(period.labelKey),
+                      isOnWall: true,
+                      isSelected: period == _period,
+                      onTap: () => setState(() => _period = period),
+                    ),
+                  if (canCompareShops) ...[
+                    const SizedBox(width: 8),
+                    ..._buildShopChips(),
+                  ],
+                ],
+              ),
             ),
           ),
-          if (canCompareShops)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Row(spacing: 8, children: _buildShopChips()),
-            ),
           Expanded(
             child: report.when(
               skipLoadingOnReload: true,
               data: (report) => report.orderCount == 0
                   ? EmptyMessage(
-                      iconData: Icons.bar_chart,
                       text: context.tr(LocaleKeys.reportEmpty),
                     )
                   : _buildReport(report),
-              loading: () => const Center(child: Loading()),
+              loading: () => const PhinLoading(),
               error: (_, __) => EmptyMessage(
-                iconData: Icons.cloud_off,
                 text: context.tr(LocaleKeys.connectionFailed),
               ),
             ),
@@ -103,11 +105,13 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
   List<Widget> _buildShopChips() => [
         SelectableChip(
           label: context.tr(LocaleKeys.allShops),
+          isOnWall: true,
           isSelected: _isAllShops,
           onTap: () => setState(() => _isAllShops = true),
         ),
         SelectableChip(
           label: ref.watch(currentShopProvider)?.name ?? '',
+          isOnWall: true,
           isSelected: !_isAllShops,
           onTap: () => setState(() => _isAllShops = false),
         ),
@@ -119,62 +123,22 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.all(16),
           children: [
-            SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Text(
-                    report.revenue.toVnd(),
-                    style: AppTheme.title32.copyWith(
-                      color: AppColors.blueberry100,
-                    ),
-                  ),
-                  Text(
-                    '${context.tr(LocaleKeys.orderCount)}: '
-                    '${report.orderCount}',
-                    style: AppTheme.body14.copyWith(
-                      color: context.secondaryTextColor,
-                    ),
-                  ),
-                  TotalRow(
-                    label: context.tr(LocaleKeys.averageOrder),
-                    amount: report.averageOrder,
-                  ),
-                  TotalRow(
-                    label: context.tr(LocaleKeys.paymentCash),
-                    amount: report.cashRevenue,
-                  ),
-                  TotalRow(
-                    label: context.tr(LocaleKeys.paymentTransfer),
-                    amount: report.transferRevenue,
-                  ),
-                ],
-              ),
-            ),
+            _RevenueCard(report: report),
             if (report.shops.isNotEmpty) ...[
               _buildSectionTitle(LocaleKeys.revenueByShop),
-              SurfaceCard(
-                child: Column(
-                  spacing: 8,
-                  children: [
-                    for (final shop in report.shops)
-                      TotalRow(label: shop.name, amount: shop.revenue),
-                  ],
-                ),
-              ),
+              _ShopGlasses(shops: report.shops),
             ],
             _buildSectionTitle(LocaleKeys.topProducts),
             SurfaceCard(
               child: Column(
-                spacing: 8,
+                spacing: 16,
                 children: [
                   for (final sales in report.topProducts.take(_topProductCount))
-                    TotalRow(
-                      label: '${sales.quantity} × ${sales.name}',
-                      amount: sales.revenue,
+                    _ProductBar(
+                      sales: sales,
+                      share: sales.quantity / report.topProducts.first.quantity,
                     ),
                 ],
               ),
@@ -208,7 +172,218 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Text(
           context.tr(labelKey),
-          style: AppTheme.title18.copyWith(color: context.primaryTextColor),
+          style: AppTheme.title24.copyWith(color: context.primaryTextColor),
         ),
       );
+}
+
+/// The takings, and how much of them came in cash.
+class _RevenueCard extends StatelessWidget {
+  const _RevenueCard({required this.report});
+
+  final RevenueReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = report.revenue == 0 ? 0 : report.cashRevenue / report.revenue;
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [
+          FittedBox(
+            child: Text(
+              report.revenue.toVnd(),
+              style: AppTheme.display48.copyWith(
+                color: context.accentTextColor,
+              ),
+            ),
+          ),
+          Text(
+            '${context.tr(LocaleKeys.orderCount)}: ${report.orderCount}  •  '
+            '${context.tr(LocaleKeys.averageOrder)}: '
+            '${report.averageOrder.toVnd()}',
+            style: AppTheme.label14.copyWith(color: context.secondaryTextColor),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: SizedBox(
+              height: 16,
+              child: Row(
+                spacing: 2,
+                children: [
+                  if (share > 0)
+                    Expanded(
+                      flex: (share * 1000).ceil(),
+                      child: const ColoredBox(
+                        color: AppColors.turmeric100,
+                        child: SizedBox.expand(),
+                      ),
+                    ),
+                  if (share < 1)
+                    Expanded(
+                      flex: ((1 - share) * 1000).ceil(),
+                      child: const ColoredBox(
+                        color: AppColors.jade80,
+                        child: SizedBox.expand(),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            spacing: 16,
+            children: [
+              Expanded(
+                child: _MethodAmount(
+                  color: AppColors.turmeric100,
+                  labelKey: LocaleKeys.paymentCash,
+                  amount: report.cashRevenue,
+                ),
+              ),
+              Expanded(
+                child: _MethodAmount(
+                  color: AppColors.jade80,
+                  labelKey: LocaleKeys.paymentTransfer,
+                  amount: report.transferRevenue,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MethodAmount extends StatelessWidget {
+  const _MethodAmount({
+    required this.color,
+    required this.labelKey,
+    required this.amount,
+  });
+
+  final Color color;
+  final String labelKey;
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: ColoredBox(
+            color: color,
+            child: const SizedBox.square(dimension: 8),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr(labelKey),
+                style: AppTheme.body12.copyWith(
+                  color: context.secondaryTextColor,
+                ),
+              ),
+              Text(
+                amount.toVnd(),
+                style: AppTheme.price20.copyWith(
+                  color: context.primaryTextColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One glass per shop, the best seller's the fullest.
+class _ShopGlasses extends StatelessWidget {
+  const _ShopGlasses({required this.shops});
+
+  /// Best first.
+  final List<ShopSales> shops;
+
+  @override
+  Widget build(BuildContext context) {
+    final best = shops.first.revenue;
+    return SurfaceCard(
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 16,
+          alignment: WrapAlignment.spaceEvenly,
+          children: [
+            for (final shop in shops)
+              SizedBox(
+                width: 128,
+                child: Column(
+                  children: [
+                    PhinGlass(
+                      level: best == 0 ? 0 : shop.revenue / best,
+                      hasPhin: false,
+                      height: 72,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      shop.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.label14.copyWith(
+                        color: context.secondaryTextColor,
+                      ),
+                    ),
+                    Text(
+                      shop.revenue.toVnd(),
+                      style: AppTheme.price20.copyWith(
+                        color: context.primaryTextColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductBar extends StatelessWidget {
+  const _ProductBar({required this.sales, required this.share});
+
+  final ProductSales sales;
+
+  /// Of what the best seller sold.
+  final double share;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        TotalRow(
+          label: '${sales.quantity} × ${sales.name}',
+          amount: sales.revenue,
+        ),
+        FractionallySizedBox(
+          widthFactor: share,
+          child: ColoredBox(
+            color: context.isDarkMode ? AppColors.brick60 : AppColors.brick100,
+            child: const SizedBox(height: 8, width: double.infinity),
+          ),
+        ),
+      ],
+    );
+  }
 }

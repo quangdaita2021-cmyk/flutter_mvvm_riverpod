@@ -21,9 +21,9 @@ class SurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color ?? context.secondaryWidgetColor,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(8),
       child: MaterialInkWell(
-        radius: 16,
+        radius: 8,
         onTap: onTap,
         child: Padding(padding: padding, child: child),
       ),

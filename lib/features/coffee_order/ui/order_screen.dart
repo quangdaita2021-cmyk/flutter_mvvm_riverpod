@@ -7,7 +7,6 @@ import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_colors.dart';
 import '../../common/ui/widgets/common_dialog.dart';
-import '../../common/ui/widgets/common_header.dart';
 import '../model/coffee_order.dart';
 import '../model/order_line.dart';
 import '../model/product.dart';
@@ -22,6 +21,7 @@ import 'widgets/payment_sheet.dart';
 import 'widgets/product_grid.dart';
 import 'widgets/product_options_sheet.dart';
 import 'widgets/receipt_dialog.dart';
+import 'widgets/screen_header.dart';
 import 'widgets/surface_card.dart';
 
 /// Takes the order of a table, or a takeaway order when [tableNumber] is null.
@@ -62,22 +62,32 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       backgroundColor: context.secondaryBackgroundColor,
       body: Column(
         children: [
-          CommonHeader(
-            header: context.placeLabel(widget.tableNumber, widget.tableName),
-            action: order == null || !ref.watch(isOwnerProvider)
-                ? null
-                : IconButton(
-                    tooltip: context.tr(LocaleKeys.cancelOrder),
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _confirmCancel(order),
-                  ),
-          ),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: ProductGrid(
+                    header: (categories) => ScreenHeader(
+                      title: context.placeLabel(
+                        widget.tableNumber,
+                        widget.tableName,
+                      ),
+                      leading: HeaderIconButton(
+                        iconData: Icons.arrow_back,
+                        tooltip:
+                            MaterialLocalizations.of(context).backButtonTooltip,
+                        onPressed: context.pop,
+                      ),
+                      action: order == null || !ref.watch(isOwnerProvider)
+                          ? null
+                          : HeaderIconButton(
+                              iconData: Icons.delete_outline,
+                              tooltip: context.tr(LocaleKeys.cancelOrder),
+                              onPressed: () => _confirmCancel(order),
+                            ),
+                      bottom: categories,
+                    ),
                     products: ref.watch(menuViewModelProvider).value ?? [],
                     onTap: _addProduct,
                   ),
@@ -86,7 +96,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                   SizedBox(
                     width: 360,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
                       child: SurfaceCard(child: _buildCart(order)),
                     ),
                   ),

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../extensions/build_context_extension.dart';
 import '../../../../theme/app_theme.dart';
+import 'phin_glass.dart';
 
 class EmptyMessage extends StatelessWidget {
-  const EmptyMessage({super.key, required this.iconData, required this.text});
+  const EmptyMessage({super.key, required this.text});
 
-  final IconData iconData;
   final String text;
 
   @override
@@ -17,8 +17,8 @@ class EmptyMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(iconData, size: 48, color: context.secondaryTextColor),
-            const SizedBox(height: 16),
+            const PhinGlass(level: 0.2, height: 120),
+            const SizedBox(height: 24),
             Text(
               text,
               textAlign: TextAlign.center,

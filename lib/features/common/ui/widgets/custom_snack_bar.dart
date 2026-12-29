@@ -25,7 +25,7 @@ class CustomSnackBar extends SnackBar {
               ),
             ],
           ),
-          backgroundColor: AppColors.watermelon100,
+          backgroundColor: AppColors.jade100,
           margin: const EdgeInsets.only(left: 20, right: 20, bottom: 32),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           shape: RoundedRectangleBorder(
@@ -55,7 +55,7 @@ class CustomSnackBar extends SnackBar {
               ),
             ],
           ),
-          backgroundColor: AppColors.blueberry100,
+          backgroundColor: AppColors.jade100,
           margin: const EdgeInsets.only(left: 20, right: 20, bottom: 32),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           shape: RoundedRectangleBorder(
@@ -85,7 +85,7 @@ class CustomSnackBar extends SnackBar {
               ),
             ],
           ),
-          backgroundColor: AppColors.cempedak100,
+          backgroundColor: AppColors.turmeric100,
           margin: const EdgeInsets.only(left: 20, right: 20, bottom: 32),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           shape: RoundedRectangleBorder(
@@ -115,7 +115,7 @@ class CustomSnackBar extends SnackBar {
               ),
             ],
           ),
-          backgroundColor: AppColors.rambutan100,
+          backgroundColor: AppColors.brick100,
           margin: const EdgeInsets.only(left: 20, right: 20, bottom: 32),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           shape: RoundedRectangleBorder(

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../extensions/build_context_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
-import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../common/ui/widgets/primary_button.dart';
 import '../../../common/ui/widgets/secondary_button.dart';
@@ -87,7 +86,7 @@ class _TableEditSheetState extends State<TableEditSheet> {
               labelStyle: AppTheme.body14,
               errorText: isTaken ? context.tr(LocaleKeys.tableNameTaken) : null,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           ),
@@ -98,7 +97,7 @@ class _TableEditSheetState extends State<TableEditSheet> {
                 Expanded(
                   child: SecondaryButton(
                     text: context.tr(LocaleKeys.removeTable),
-                    textColor: AppColors.rambutan100,
+                    textColor: context.alertTextColor,
                     onPressed: () => _pop(isRemoved: true),
                   ),
                 ),

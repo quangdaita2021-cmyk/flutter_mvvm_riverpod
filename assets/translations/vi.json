@@ -226,5 +226,7 @@
   "noShop": "Tài khoản này chưa được thêm vào quán nào. Bạn hỏi chủ quán nhé.",
   "tryAgain": "Thử lại",
   "allShops": "Tất cả quán",
-  "revenueByShop": "Doanh thu từng quán"
+  "revenueByShop": "Doanh thu từng quán",
+  "waitedMinutes": "{} phút",
+  "paidStamp": "Đã thanh toán"
 }

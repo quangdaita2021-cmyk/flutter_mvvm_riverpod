@@ -15,6 +15,10 @@ class QuantityStepper extends StatelessWidget {
   final int min;
   final ValueChanged<int> onChanged;
 
+  static final _buttonStyle = IconButton.styleFrom(
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final willRemove = quantity == 1 && min == 0;
@@ -22,6 +26,7 @@ class QuantityStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton.outlined(
+          style: _buttonStyle,
           onPressed: quantity > min ? () => onChanged(quantity - 1) : null,
           icon: Icon(willRemove ? Icons.delete_outline : Icons.remove),
         ),
@@ -30,10 +35,11 @@ class QuantityStepper extends StatelessWidget {
           child: Text(
             '$quantity',
             textAlign: TextAlign.center,
-            style: AppTheme.title16.copyWith(color: context.primaryTextColor),
+            style: AppTheme.title20.copyWith(color: context.primaryTextColor),
           ),
         ),
         IconButton.outlined(
+          style: _buttonStyle,
           onPressed: () => onChanged(quantity + 1),
           icon: const Icon(Icons.add),
         ),

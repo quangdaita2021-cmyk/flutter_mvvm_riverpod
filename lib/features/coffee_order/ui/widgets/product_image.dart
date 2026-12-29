@@ -7,15 +7,20 @@ import '../../model/product.dart';
 
 /// The product's picture, or its category icon when it has none.
 class ProductImage extends StatelessWidget {
-  const ProductImage({super.key, required this.product});
+  const ProductImage({
+    super.key,
+    required this.product,
+    this.borderRadius = const BorderRadius.all(Radius.circular(8)),
+  });
 
   final Product product;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final image = product.image;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: borderRadius,
       child: ColoredBox(
         color: product.category.color,
         child: SizedBox.expand(
@@ -74,6 +79,6 @@ class _CategoryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(category.iconData, size: 40, color: AppColors.mono90);
+    return Icon(category.iconData, size: 40, color: AppColors.roast90);
   }
 }

@@ -8,14 +8,14 @@ part 'product.freezed.dart';
 part 'product.g.dart';
 
 enum ProductCategory {
-  coffee(LocaleKeys.categoryCoffee, Icons.coffee, AppColors.cempedak20),
+  coffee(LocaleKeys.categoryCoffee, Icons.coffee, AppColors.turmeric100),
   tea(
     LocaleKeys.categoryTea,
     Icons.emoji_food_beverage,
-    AppColors.watermelon20,
+    AppColors.jade20,
   ),
-  blended(LocaleKeys.categoryBlended, Icons.local_drink, AppColors.rambutan20),
-  cake(LocaleKeys.categoryCake, Icons.cake, AppColors.blueberry20);
+  blended(LocaleKeys.categoryBlended, Icons.local_drink, AppColors.brick60),
+  cake(LocaleKeys.categoryCake, Icons.cake, AppColors.jade20);
 
   const ProductCategory(this.labelKey, this.iconData, this.color);
 

@@ -5,7 +5,6 @@ import 'package:pinput/pinput.dart';
 
 import '../../../../extensions/build_context_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
-import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../view_model/owner_view_model.dart';
 
@@ -132,7 +131,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                 color: context.primaryTextColor,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: context.secondaryTextColor),
               ),
             ),
@@ -141,7 +140,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
             Text(
               context.tr(errorKey),
               textAlign: TextAlign.center,
-              style: AppTheme.title14.copyWith(color: AppColors.rambutan100),
+              style: AppTheme.title14.copyWith(color: context.alertTextColor),
             ),
         ],
       ),

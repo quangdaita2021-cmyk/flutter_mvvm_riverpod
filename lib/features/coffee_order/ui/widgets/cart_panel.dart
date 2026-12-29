@@ -34,7 +34,6 @@ class CartPanel extends StatelessWidget {
     final order = this.order;
     if (order == null) {
       return EmptyMessage(
-        iconData: Icons.receipt_long,
         text: context.tr(LocaleKeys.cartEmpty),
       );
     }
@@ -43,7 +42,7 @@ class CartPanel extends StatelessWidget {
       children: [
         Text(
           '${context.tr(LocaleKeys.cart)} ${order.code}',
-          style: AppTheme.title18.copyWith(color: context.primaryTextColor),
+          style: AppTheme.title24.copyWith(color: context.primaryTextColor),
         ),
         Expanded(
           child: ListView.separated(
@@ -117,7 +116,7 @@ class _CartLine extends StatelessWidget {
               if (line.note.isNotEmpty) Text(line.note, style: detailStyle),
               Text(
                 line.total.toVnd(),
-                style: AppTheme.title14.copyWith(
+                style: AppTheme.price16.copyWith(
                   color: context.primaryTextColor,
                 ),
               ),
@@ -147,14 +146,14 @@ class _StatusLabel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: isPreparing ? AppColors.cempedak40 : AppColors.watermelon20,
+        color: isPreparing ? AppColors.turmeric100 : AppColors.jade20,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         context.tr(
           isPreparing ? LocaleKeys.linePreparing : LocaleKeys.lineDone,
         ),
-        style: AppTheme.title12.copyWith(color: AppColors.mono100),
+        style: AppTheme.title12.copyWith(color: AppColors.roast100),
       ),
     );
   }

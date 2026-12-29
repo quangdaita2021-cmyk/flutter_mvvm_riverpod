@@ -11,35 +11,54 @@ class SelectableChip extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.isOnWall = false,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
+  /// For the tiled wall of a header, which is dark in both themes.
+  final bool isOnWall;
+
   @override
   Widget build(BuildContext context) {
+    final selectedColor = isOnWall || context.isDarkMode
+        ? AppColors.turmeric100
+        : AppColors.jade100;
+    final onSelectedColor =
+        isOnWall || context.isDarkMode ? AppColors.roast100 : AppColors.mono0;
     return Semantics(
       selected: isSelected,
       child: Ink(
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.blueberry100
-              : context.secondaryWidgetColor,
-          borderRadius: BorderRadius.circular(24),
+              ? selectedColor
+              : isOnWall
+                  ? AppColors.jade110
+                  : context.secondaryWidgetColor,
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? AppColors.blueberry100 : context.dividerColor,
+            color: isSelected
+                ? selectedColor
+                : isOnWall
+                    ? AppColors.jade80
+                    : context.dividerColor,
           ),
         ),
         child: MaterialInkWell(
-          radius: 24,
+          radius: 8,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
               label,
-              style: AppTheme.title14.copyWith(
-                color: isSelected ? AppColors.mono0 : context.primaryTextColor,
+              style: AppTheme.subtitle14.copyWith(
+                color: isSelected
+                    ? onSelectedColor
+                    : isOnWall
+                        ? AppColors.mono0
+                        : context.primaryTextColor,
               ),
             ),
           ),

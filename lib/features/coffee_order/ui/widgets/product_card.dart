@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../extensions/build_context_extension.dart';
 import '../../../../extensions/currency_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
-import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../model/product.dart';
 import 'product_image.dart';
+import 'rubber_stamp.dart';
 import 'surface_card.dart';
 
 class ProductCard extends StatelessWidget {
@@ -19,32 +19,56 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SurfaceCard(
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.zero,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Opacity(
-              opacity: product.isAvailable ? 1 : 0.4,
-              child: ProductImage(product: product),
+            child: Stack(
+              alignment: Alignment.center,
+              fit: StackFit.expand,
+              children: [
+                Opacity(
+                  opacity: product.isAvailable ? 1 : 0.4,
+                  child: ProductImage(
+                    product: product,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(8),
+                    ),
+                  ),
+                ),
+                if (!product.isAvailable)
+                  Center(
+                    child: RubberStamp(
+                      text: context.tr(LocaleKeys.soldOut),
+                      color: context.alertTextColor,
+                      backgroundColor: context.secondaryWidgetColor,
+                    ),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            product.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTheme.title14.copyWith(color: context.primaryTextColor),
-          ),
-          Text(
-            product.isAvailable
-                ? product.price.toVnd()
-                : context.tr(LocaleKeys.soldOut),
-            style: AppTheme.body14.copyWith(
-              color: product.isAvailable
-                  ? context.secondaryTextColor
-                  : AppColors.rambutan100,
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.subtitle14.copyWith(
+                    color: context.primaryTextColor,
+                  ),
+                ),
+                Text(
+                  product.price.toVnd(),
+                  style: AppTheme.price20.copyWith(
+                    color: context.accentTextColor,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

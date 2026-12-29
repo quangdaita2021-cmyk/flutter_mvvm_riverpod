@@ -2,8 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../extensions/build_context_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
+import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../view_model/owner_view_model.dart';
 import 'pin_sheet.dart';
@@ -17,6 +17,7 @@ class OwnerButton extends ConsumerWidget {
     final state = ref.watch(ownerViewModelProvider).value;
     if (state == null || !state.isOwner) {
       return TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: AppColors.mono0),
         onPressed: state == null
             ? null
             : () => PinSheet.show(context, isNew: !state.hasPin),
@@ -26,7 +27,7 @@ class OwnerButton extends ConsumerWidget {
     }
     return PopupMenuButton<VoidCallback>(
       tooltip: context.tr(LocaleKeys.owner),
-      icon: Icon(Icons.lock_open, color: context.primaryTextColor),
+      icon: const Icon(Icons.lock_open, color: AppColors.mono0),
       onSelected: (action) => action(),
       itemBuilder: (_) => [
         PopupMenuItem(

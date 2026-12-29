@@ -6,15 +6,18 @@ import '../../model/product.dart';
 import 'product_card.dart';
 import 'selectable_chip.dart';
 
-/// The menu, filtered by category.
+/// The menu under the screen's [header], filtered by category.
 class ProductGrid extends StatefulWidget {
   const ProductGrid({
     super.key,
+    required this.header,
     required this.products,
     required this.onTap,
     this.canTapSoldOut = false,
   });
 
+  /// Builds the header around the categories.
+  final Widget Function(Widget categories) header;
   final List<Product> products;
   final ValueChanged<Product> onTap;
   final bool canTapSoldOut;
@@ -33,21 +36,24 @@ class _ProductGridState extends State<ProductGrid> {
         .toList();
     return Column(
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final category in [null, ...ProductCategory.values])
-                SelectableChip(
-                  label: context.tr(
-                    category?.labelKey ?? LocaleKeys.categoryAll,
+        widget.header(
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              spacing: 8,
+              children: [
+                for (final category in [null, ...ProductCategory.values])
+                  SelectableChip(
+                    label: context.tr(
+                      category?.labelKey ?? LocaleKeys.categoryAll,
+                    ),
+                    isOnWall: true,
+                    isSelected: category == _category,
+                    onTap: () => setState(() => _category = category),
                   ),
-                  isSelected: category == _category,
-                  onTap: () => setState(() => _category = category),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -55,7 +61,7 @@ class _ProductGridState extends State<ProductGrid> {
             padding: const EdgeInsets.all(16),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 200,
-              mainAxisExtent: 176,
+              mainAxisExtent: 200,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
             ),

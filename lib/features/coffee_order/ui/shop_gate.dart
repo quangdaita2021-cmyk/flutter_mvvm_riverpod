@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
-import '../../common/ui/widgets/loading.dart';
 import '../../common/ui/widgets/secondary_button.dart';
 import '../repository/session_repository.dart';
 import 'shop_sign_in_screen.dart';
 import 'view_model/session_view_model.dart';
 import 'widgets/empty_message.dart';
+import 'widgets/phin_glass.dart';
 
 /// Shows [child] once it is known which shop the person works at. Without a
 /// project to sign in to, that is right away.
@@ -28,7 +28,6 @@ class ShopGate extends ConsumerWidget {
             final shop = session.shop;
             if (shop == null) {
               return _Notice(
-                iconData: Icons.storefront,
                 textKey: LocaleKeys.noShop,
                 buttonKey: LocaleKeys.logOut,
                 onPressed: ref.read(sessionViewModelProvider.notifier).signOut,
@@ -37,9 +36,8 @@ class ShopGate extends ConsumerWidget {
             // Another shop starts over, so nothing of the last one stays open.
             return KeyedSubtree(key: ValueKey(shop.id), child: child);
           },
-          loading: () => const Scaffold(body: Center(child: Loading())),
+          loading: () => const Scaffold(body: PhinLoading()),
           error: (_, __) => _Notice(
-            iconData: Icons.cloud_off,
             textKey: LocaleKeys.connectionFailed,
             buttonKey: LocaleKeys.tryAgain,
             onPressed: () => ref.invalidate(sessionViewModelProvider),
@@ -50,13 +48,11 @@ class ShopGate extends ConsumerWidget {
 
 class _Notice extends StatelessWidget {
   const _Notice({
-    required this.iconData,
     required this.textKey,
     required this.buttonKey,
     required this.onPressed,
   });
 
-  final IconData iconData;
   final String textKey;
   final String buttonKey;
   final VoidCallback onPressed;
@@ -72,7 +68,6 @@ class _Notice extends StatelessWidget {
             children: [
               Expanded(
                 child: EmptyMessage(
-                  iconData: iconData,
                   text: context.tr(textKey),
                 ),
               ),

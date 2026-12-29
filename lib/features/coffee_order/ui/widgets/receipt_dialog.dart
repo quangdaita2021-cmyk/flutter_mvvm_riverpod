@@ -10,6 +10,8 @@ import '../../../common/ui/widgets/primary_button.dart';
 import '../../model/coffee_order.dart';
 import '../../model/order_line.dart';
 import 'order_label.dart';
+import 'paper_ticket.dart';
+import 'rubber_stamp.dart';
 import 'total_row.dart';
 
 /// Receipt of a paid order.
@@ -23,57 +25,68 @@ class ReceiptDialog extends StatelessWidget {
     final paidAt = order.paidAt!;
     final method = order.paymentMethod!;
     return Dialog(
-      backgroundColor: context.primaryBackgroundColor,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              Text(
-                context.tr(LocaleKeys.receipt),
-                style: AppTheme.title20.copyWith(
-                  color: context.primaryTextColor,
+        child: PaperTicket(
+          isTornOnTop: true,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                Text(
+                  context.tr(LocaleKeys.receipt),
+                  style: AppTheme.title32.copyWith(
+                    color: context.primaryTextColor,
+                  ),
                 ),
-              ),
-              Text(
-                '${context.orderLabel(order)}\n'
-                '${paidAt.toHHmm()} ${paidAt.toddMMYYYY()}',
-                textAlign: TextAlign.center,
-                style: AppTheme.body14.copyWith(
-                  color: context.secondaryTextColor,
+                Text(
+                  '${context.orderLabel(order)}\n'
+                  '${paidAt.toHHmm()} ${paidAt.toddMMYYYY()}',
+                  textAlign: TextAlign.center,
+                  style: AppTheme.body14.copyWith(
+                    color: context.secondaryTextColor,
+                  ),
                 ),
-              ),
-              Divider(color: context.dividerColor),
-              for (final line in order.lines) _ReceiptLine(line: line),
-              Divider(color: context.dividerColor),
-              TotalRow(
-                label: context.tr(LocaleKeys.total),
-                amount: order.total,
-                isEmphasized: true,
-              ),
-              TotalRow(
-                label: context.tr(method.labelKey),
-                amount: order.cashReceived ?? order.total,
-              ),
-              if (order.change > 0)
+                const DashedLine(),
+                for (final line in order.lines) _ReceiptLine(line: line),
+                const DashedLine(),
                 TotalRow(
-                  label: context.tr(LocaleKeys.change),
-                  amount: order.change,
+                  label: context.tr(LocaleKeys.total),
+                  amount: order.total,
+                  isEmphasized: true,
                 ),
-              Text(
-                context.tr(LocaleKeys.receiptThanks),
-                style: AppTheme.body14.copyWith(
-                  color: context.secondaryTextColor,
+                TotalRow(
+                  label: context.tr(method.labelKey),
+                  amount: order.cashReceived ?? order.total,
                 ),
-              ),
-              PrimaryButton(
-                text: context.tr(LocaleKeys.close),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
+                if (order.change > 0)
+                  TotalRow(
+                    label: context.tr(LocaleKeys.change),
+                    amount: order.change,
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: RubberStamp(
+                    text: context.tr(LocaleKeys.paidStamp),
+                    color: context.alertTextColor,
+                  ),
+                ),
+                Text(
+                  context.tr(LocaleKeys.receiptThanks),
+                  style: AppTheme.body14.copyWith(
+                    color: context.secondaryTextColor,
+                  ),
+                ),
+                PrimaryButton(
+                  text: context.tr(LocaleKeys.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -115,7 +128,7 @@ class _ReceiptLine extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           line.total.toVnd(),
-          style: AppTheme.body14.copyWith(color: context.primaryTextColor),
+          style: AppTheme.price16.copyWith(color: context.primaryTextColor),
         ),
       ],
     );

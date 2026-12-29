@@ -3,6 +3,24 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  // The coffee shop: glazed cement tiles, painted signs, a red plastic stool.
+  static const jade10 = Color(0xFFE3EFE9);
+  static const jade20 = Color(0xFFC4DDD2);
+  static const jade80 = Color(0xFF2B8A78);
+  static const jade100 = Color(0xFF0E5A50);
+  static const jade110 = Color(0xFF0A4A42);
+  static const turmeric20 = Color(0xFFFCEBC2);
+  static const turmeric100 = Color(0xFFF2B233);
+  static const turmeric110 = Color(0xFFE39C17);
+  static const brick60 = Color(0xFFF08A72);
+  static const brick100 = Color(0xFFC63F27);
+  static const roast60 = Color(0xFFBFB2A9);
+  static const roast70 = Color(0xFF6A5850);
+  static const roast80 = Color(0xFF45352E);
+  static const roast90 = Color(0xFF2A1D18);
+  static const roast100 = Color(0xFF1A110E);
+  static const porcelain = Color(0xFFF0F5F1);
+
   static const blueberry10 = Color(0xFFE5F4FF);
   static const blueberry20 = Color(0xFFCCE9FF);
   static const blueberry30 = Color(0xFFB3DFFF);

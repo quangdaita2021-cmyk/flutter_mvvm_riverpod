@@ -6,9 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../routing/routes.dart';
-import '../../../theme/app_theme.dart';
 import '../../common/ui/widgets/common_error.dart';
-import '../../common/ui/widgets/loading.dart';
 import '../model/cafe_table.dart';
 import 'state/coffee_order_state.dart';
 import 'view_model/coffee_order_view_model.dart';
@@ -16,6 +14,7 @@ import 'view_model/owner_view_model.dart';
 import 'view_model/table_view_model.dart';
 import 'widgets/header_button.dart';
 import 'widgets/order_label.dart';
+import 'widgets/phin_glass.dart';
 import 'widgets/place_grid.dart';
 import 'widgets/screen_header.dart';
 import 'widgets/table_edit_sheet.dart';
@@ -44,7 +43,7 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
           ? const CommonError()
           : orders.hasValue && tables.hasValue
               ? _buildTables(orders.requireValue, tables.requireValue)
-              : const Center(child: Loading()),
+              : const PhinLoading(),
     );
   }
 
@@ -81,10 +80,10 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
   Widget _buildActions(bool isOwner) => Row(
         children: [
           if (isOwner)
-            IconButton(
+            HeaderIconButton(
+              iconData: Icons.edit,
               tooltip: context.tr(LocaleKeys.editTables),
               onPressed: () => setState(() => _isEditing = true),
-              icon: const Icon(Icons.edit),
             ),
           HeaderButton(
             iconData: Icons.shopping_bag,
@@ -96,12 +95,9 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
 
   Widget _buildEditActions() => Row(
         children: [
-          TextButton(
+          HeaderTextButton(
+            label: context.tr(LocaleKeys.lineDone),
             onPressed: () => setState(() => _isEditing = false),
-            child: Text(
-              context.tr(LocaleKeys.lineDone),
-              style: AppTheme.title14,
-            ),
           ),
           HeaderButton(
             iconData: Icons.add,

@@ -2,8 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../extensions/build_context_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
+import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../view_model/session_view_model.dart';
 
@@ -18,7 +18,7 @@ class AccountButton extends ConsumerWidget {
     if (session == null) return const SizedBox.shrink();
     return PopupMenuButton<VoidCallback>(
       tooltip: context.tr(LocaleKeys.account),
-      icon: Icon(Icons.storefront, color: context.primaryTextColor),
+      icon: const Icon(Icons.storefront, color: AppColors.mono0),
       onSelected: (action) => action(),
       itemBuilder: (_) => [
         for (final shop in session.shops)

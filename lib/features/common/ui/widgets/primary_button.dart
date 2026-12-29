@@ -27,16 +27,16 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final txtColor = textColor ?? AppColors.mono0;
-    final bgColor = backgroundColor ?? AppColors.blueberry100;
+    final bgColor = backgroundColor ?? AppColors.brick100;
     return Container(
       height: 48,
       decoration: BoxDecoration(
         color: isEnable ? bgColor : AppColors.mono40,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: MaterialInkWell(
         onTap: isEnable ? onPressed : null,
-        radius: 24,
+        radius: 8,
         child: Container(
           width: double.infinity,
           alignment: Alignment.center,

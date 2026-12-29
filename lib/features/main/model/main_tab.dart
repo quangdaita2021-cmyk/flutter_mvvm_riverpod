@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart';
-
 import '../../../generated/locale_keys.g.dart';
+import '../../coffee_order/ui/widgets/cafe_icon.dart';
 
 enum MainTab {
-  menu(Icons.menu_book, LocaleKeys.menuProducts),
-  tables(Icons.table_restaurant, LocaleKeys.menuTables),
-  bar(Icons.coffee_maker, LocaleKeys.menuBar),
-  report(Icons.bar_chart, LocaleKeys.menuReport, isForOwner: true);
+  menu(CafeSymbol.glass, LocaleKeys.menuProducts),
+  tables(CafeSymbol.stool, LocaleKeys.menuTables),
+  bar(CafeSymbol.phin, LocaleKeys.menuBar),
+  report(CafeSymbol.can, LocaleKeys.menuReport, isForOwner: true);
 
-  const MainTab(this.iconData, this.labelKey, {this.isForOwner = false});
+  const MainTab(this.symbol, this.labelKey, {this.isForOwner = false});
 
-  final IconData iconData;
+  final CafeSymbol symbol;
   final String labelKey;
 
   /// Hidden from staff.

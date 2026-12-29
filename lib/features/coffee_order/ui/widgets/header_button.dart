@@ -20,8 +20,11 @@ class HeaderButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton.icon(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.blueberry100,
-        foregroundColor: AppColors.mono0,
+        backgroundColor: AppColors.turmeric100,
+        foregroundColor: AppColors.roast100,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
         padding: const EdgeInsets.all(16),
       ),
       onPressed: onPressed,

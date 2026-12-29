@@ -145,7 +145,7 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            activeTrackColor: AppColors.blueberry100,
+            activeTrackColor: AppColors.jade100,
             title: Text(
               context.tr(LocaleKeys.productAvailable),
               style: AppTheme.title14.copyWith(color: context.primaryTextColor),
@@ -160,7 +160,7 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
                 Expanded(
                   child: SecondaryButton(
                     text: context.tr(LocaleKeys.removeProduct),
-                    textColor: AppColors.rambutan100,
+                    textColor: context.alertTextColor,
                     onPressed: () => Navigator.pop<ProductEdit>(
                       context,
                       (product: product, isRemoved: true),
@@ -217,7 +217,7 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
                   Text(
                     context.tr(LocaleKeys.imageFailed),
                     style: AppTheme.body12.copyWith(
-                      color: AppColors.rambutan100,
+                      color: context.alertTextColor,
                     ),
                   ),
               ],
@@ -241,7 +241,7 @@ class _ProductEditSheetState extends State<ProductEditSheet> {
         decoration: InputDecoration(
           labelText: context.tr(labelKey),
           labelStyle: AppTheme.body14,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         ),
       );
 }

@@ -6,10 +6,12 @@ import '../../../../extensions/build_context_extension.dart';
 import '../../../../extensions/currency_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../common/ui/widgets/material_ink_well.dart';
 import '../../../common/ui/widgets/primary_button.dart';
 import '../../model/drink_options.dart';
 import '../../model/order_line.dart';
 import '../../model/product.dart';
+import 'phin_glass.dart';
 import 'product_image.dart';
 import 'quantity_stepper.dart';
 import 'selectable_chip.dart';
@@ -66,14 +68,15 @@ class _ProductOptionsSheetState extends State<ProductOptionsSheet> {
                   Row(
                     spacing: 16,
                     children: [
-                      SizedBox.square(
-                        dimension: 72,
+                      SizedBox(
+                        width: 128,
+                        height: 96,
                         child: ProductImage(product: widget.product),
                       ),
                       Expanded(
                         child: Text(
                           widget.product.name,
-                          style: AppTheme.title20.copyWith(
+                          style: AppTheme.title24.copyWith(
                             color: context.primaryTextColor,
                           ),
                         ),
@@ -92,7 +95,7 @@ class _ProductOptionsSheetState extends State<ProductOptionsSheet> {
                       hintText: context.tr(LocaleKeys.noteHint),
                       hintStyle: AppTheme.body14,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                   ),
@@ -137,8 +140,8 @@ class _ProductOptionsSheetState extends State<ProductOptionsSheet> {
           title: context.tr(LocaleKeys.size),
           children: [
             for (final size in DrinkSize.values)
-              SelectableChip(
-                label: _withPrice(size.label, size.extraPrice),
+              _SizeButton(
+                size: size,
                 isSelected: options.size == size,
                 onTap: () => _setOptions(options.copyWith(size: size)),
               ),
@@ -215,6 +218,64 @@ class _OptionGroup extends StatelessWidget {
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: children),
       ],
+    );
+  }
+}
+
+/// A glass as big as the size it stands for.
+class _SizeButton extends StatelessWidget {
+  const _SizeButton({
+    required this.size,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final DrinkSize size;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isSelected ? context.accentTextColor : context.dividerColor;
+    return Semantics(
+      selected: isSelected,
+      child: Ink(
+        width: 96,
+        height: 112,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color, width: isSelected ? 2 : 1),
+        ),
+        child: MaterialInkWell(
+          radius: 8,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                PhinGlass(
+                  level: isSelected ? 0.85 : 0,
+                  hasPhin: false,
+                  height: 32 + size.index * 8,
+                ),
+                Text(
+                  size.label,
+                  style: AppTheme.title20.copyWith(
+                    color: context.primaryTextColor,
+                  ),
+                ),
+                Text(
+                  size.extraPrice == 0 ? '' : '+${size.extraPrice.toVnd()}',
+                  style: AppTheme.body12.copyWith(
+                    color: context.secondaryTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

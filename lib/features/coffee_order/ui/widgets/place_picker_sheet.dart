@@ -30,7 +30,7 @@ class PlacePickerSheet extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
               child: Text(
                 context.tr(LocaleKeys.choosePlace),
-                style: AppTheme.title20.copyWith(
+                style: AppTheme.title32.copyWith(
                   color: context.primaryTextColor,
                 ),
               ),

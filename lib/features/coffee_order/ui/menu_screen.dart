@@ -7,10 +7,8 @@ import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../routing/routes.dart';
 import '../../../theme/app_colors.dart';
-import '../../../theme/app_theme.dart';
 import '../../common/ui/widgets/common_dialog.dart';
 import '../../common/ui/widgets/common_error.dart';
-import '../../common/ui/widgets/loading.dart';
 import '../model/order_line.dart';
 import '../model/product.dart';
 import '../repository/menu_repository.dart';
@@ -24,6 +22,7 @@ import 'widgets/cart_bar.dart';
 import 'widgets/header_button.dart';
 import 'widgets/order_label.dart';
 import 'widgets/owner_button.dart';
+import 'widgets/phin_glass.dart';
 import 'widgets/place_grid.dart';
 import 'widgets/place_picker_sheet.dart';
 import 'widgets/product_edit_sheet.dart';
@@ -54,7 +53,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       backgroundColor: context.secondaryBackgroundColor,
       body: ref.watch(menuViewModelProvider).when(
             data: _buildMenu,
-            loading: () => const Center(child: Loading()),
+            loading: () => const PhinLoading(),
             error: (_, __) => const CommonError(),
           ),
     );
@@ -65,16 +64,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     final isEditing = _isEditing && isOwner;
     return Column(
       children: [
-        ScreenHeader(
-          title: context.tr(LocaleKeys.menuProducts),
-          subtitle: isEditing
-              ? context.tr(LocaleKeys.menuEditHint)
-              : ref.watch(currentShopProvider)?.name ??
-                  context.tr(LocaleKeys.menuOrderHint),
-          action: isEditing ? _buildEditActions() : _buildActions(isOwner),
-        ),
         Expanded(
           child: ProductGrid(
+            header: (categories) => ScreenHeader(
+              title: context.tr(LocaleKeys.menuProducts),
+              subtitle: isEditing
+                  ? context.tr(LocaleKeys.menuEditHint)
+                  : ref.watch(currentShopProvider)?.name ??
+                      context.tr(LocaleKeys.menuOrderHint),
+              action: isEditing ? _buildEditActions() : _buildActions(isOwner),
+              bottom: categories,
+            ),
             products: products,
             onTap: isEditing ? _edit : _order,
             canTapSoldOut: isEditing,
@@ -88,13 +88,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   Widget _buildActions(bool isOwner) => Row(
         children: [
           if (isOwner)
-            TextButton.icon(
+            HeaderIconButton(
+              iconData: Icons.edit,
+              tooltip: context.tr(LocaleKeys.editMenu),
               onPressed: () => setState(() => _isEditing = true),
-              icon: const Icon(Icons.edit),
-              label: Text(
-                context.tr(LocaleKeys.editMenu),
-                style: AppTheme.title14,
-              ),
             ),
           ref.watch(shopClientProvider) == null
               ? const OwnerButton()
@@ -104,12 +101,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
   Widget _buildEditActions() => Row(
         children: [
-          TextButton(
+          HeaderTextButton(
+            label: context.tr(LocaleKeys.lineDone),
             onPressed: () => setState(() => _isEditing = false),
-            child: Text(
-              context.tr(LocaleKeys.lineDone),
-              style: AppTheme.title14,
-            ),
           ),
           HeaderButton(
             iconData: Icons.add,

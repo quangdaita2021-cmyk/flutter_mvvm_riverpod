@@ -226,5 +226,7 @@
   "noShop": "This account does not belong to a shop yet. Please ask the owner.",
   "tryAgain": "Try again",
   "allShops": "All shops",
-  "revenueByShop": "Revenue by shop"
+  "revenueByShop": "Revenue by shop",
+  "waitedMinutes": "{} min",
+  "paidStamp": "Paid"
 }

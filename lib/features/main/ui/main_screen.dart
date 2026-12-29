@@ -13,6 +13,7 @@ import '../../coffee_order/ui/report_screen.dart';
 import '../../coffee_order/ui/tables_screen.dart';
 import '../../coffee_order/ui/view_model/coffee_order_view_model.dart';
 import '../../coffee_order/ui/view_model/owner_view_model.dart';
+import '../../coffee_order/ui/widgets/cafe_icon.dart';
 import '../../common/ui/widgets/material_ink_well.dart';
 import '../model/main_tab.dart';
 
@@ -84,11 +85,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   Widget _buildNavItem(MainTab tab, {required int badge}) {
-    final color = _currentTab == tab
-        ? AppColors.blueberry100
-        : context.secondaryTextColor;
+    final isCurrent = _currentTab == tab;
+    final color =
+        isCurrent ? context.accentTextColor : context.secondaryTextColor;
     return MaterialInkWell(
-      radius: 24,
+      radius: 8,
       onTap: () {
         setState(() {
           _currentTab = tab;
@@ -100,9 +101,16 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Badge(
+              backgroundColor: AppColors.brick100,
+              textColor: AppColors.mono0,
               isLabelVisible: badge > 0,
               label: Text('$badge', style: AppTheme.title10),
-              child: Icon(tab.iconData, color: color),
+              child: CafeIcon(
+                tab.symbol,
+                color: color,
+                isFilled: isCurrent,
+                size: 32,
+              ),
             ),
             Text(
               context.tr(tab.labelKey),

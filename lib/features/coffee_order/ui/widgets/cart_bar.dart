@@ -6,6 +6,7 @@ import '../../../../extensions/currency_extension.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
+import 'cafe_icon.dart';
 import 'surface_card.dart';
 
 /// Sums up the open order and leads to it.
@@ -39,31 +40,39 @@ class CartBar extends StatelessWidget {
           children: [
             Expanded(
               child: SurfaceCard(
-                color: AppColors.blueberry100,
+                color: AppColors.brick100,
                 onTap: onTap,
                 child: Row(
+                  spacing: 16,
                   children: [
+                    const CafeIcon(
+                      CafeSymbol.glass,
+                      color: AppColors.mono0,
+                      isFilled: true,
+                      size: 32,
+                    ),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (place != null)
-                            Text(
-                              place,
-                              style: AppTheme.title16.copyWith(
-                                color: AppColors.mono0,
-                              ),
-                            ),
                           Text(
-                            '${context.tr(
-                              LocaleKeys.itemCount,
-                              args: ['$itemCount'],
-                            )} • ${total.toVnd()}',
-                            style: (place == null
-                                    ? AppTheme.title16
-                                    : AppTheme.body14)
-                                .copyWith(color: AppColors.mono0),
+                            [
+                              if (place != null) place,
+                              context.tr(
+                                LocaleKeys.itemCount,
+                                args: ['$itemCount'],
+                              ),
+                            ].join(' • '),
+                            style: AppTheme.label12.copyWith(
+                              color: AppColors.mono0,
+                            ),
+                          ),
+                          Text(
+                            total.toVnd(),
+                            style: AppTheme.title24.copyWith(
+                              color: AppColors.mono0,
+                            ),
                           ),
                         ],
                       ),
@@ -72,7 +81,6 @@ class CartBar extends StatelessWidget {
                       context.tr(LocaleKeys.viewCart),
                       style: AppTheme.title14.copyWith(color: AppColors.mono0),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.mono0),
                   ],
                 ),
               ),

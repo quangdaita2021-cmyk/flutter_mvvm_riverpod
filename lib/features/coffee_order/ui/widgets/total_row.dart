@@ -28,7 +28,7 @@ class TotalRow extends StatelessWidget {
         ),
         Text(
           amount.toVnd(),
-          style: (isEmphasized ? AppTheme.title20 : AppTheme.title14)
+          style: (isEmphasized ? AppTheme.title32 : AppTheme.price16)
               .copyWith(color: context.primaryTextColor),
         ),
       ],
