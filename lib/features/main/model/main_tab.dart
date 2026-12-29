@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:ming_cute_icons/ming_cute_icons.dart';
-
 import '../../../generated/locale_keys.g.dart';
+import '../../coffee_order/ui/widgets/cafe_icon.dart';
 
 enum MainTab {
-  hero(MingCuteIcons.mgc_lightning_fill, LocaleKeys.menuHero),
-  setting(MingCuteIcons.mgc_user_3_fill, LocaleKeys.menuSetting);
+  menu(CafeSymbol.glass, LocaleKeys.menuProducts),
+  tables(CafeSymbol.stool, LocaleKeys.menuTables),
+  bar(CafeSymbol.phin, LocaleKeys.menuBar),
+  report(CafeSymbol.can, LocaleKeys.menuReport, isForOwner: true);
 
-  const MainTab(this.iconData, this.labelKey);
+  const MainTab(this.symbol, this.labelKey, {this.isForOwner = false});
 
-  final IconData iconData;
+  final CafeSymbol symbol;
   final String labelKey;
+
+  /// Hidden from staff.
+  final bool isForOwner;
 }

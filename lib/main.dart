@@ -47,10 +47,13 @@ void main() async {
   // };
 
   /// Supabase
-  await Supabase.initialize(
-    url: Env.supabaseUrl,
-    anonKey: Env.supabaseAnonKey,
-  );
+  // Without a project the orders stay on the device; see shopClientProvider.
+  if (Env.supabaseUrl.isNotEmpty) {
+    await Supabase.initialize(
+      url: Env.supabaseUrl,
+      anonKey: Env.supabaseAnonKey,
+    );
+  }
 
   /// Mobile ads
   // MobileAds.instance.initialize();
@@ -63,7 +66,7 @@ void main() async {
 
   /// Google Font
   LicenseRegistry.addLicense(() async* {
-    final license = await rootBundle.loadString('google_fonts/OFL.txt');
+    final license = await rootBundle.loadString('assets/google_fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['google_fonts'], license);
   });
 
@@ -74,6 +77,7 @@ void main() async {
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('vi')],
         path: 'assets/translations',
+        startLocale: const Locale('vi'),
         fallbackLocale: const Locale('en'),
         useOnlyLangCode: true,
         child: const MainApp(),
@@ -82,7 +86,7 @@ void main() async {
   );
 }
 
-final supabase = Supabase.instance.client;
+SupabaseClient get supabase => Supabase.instance.client;
 
 class MainApp extends ConsumerWidget {
   const MainApp({super.key});

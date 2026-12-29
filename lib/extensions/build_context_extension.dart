@@ -8,44 +8,64 @@ extension ThemeModeExtension on BuildContext {
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 
   Color get primaryBackgroundColor =>
-      isDarkMode ? AppColors.mono100 : AppColors.mono0;
+      isDarkMode ? AppColors.roast90 : AppColors.mono0;
 
   Color get secondaryBackgroundColor =>
-      isDarkMode ? AppColors.mono100 : AppColors.whiteBg;
+      isDarkMode ? AppColors.roast100 : AppColors.porcelain;
 
   Color get secondaryWidgetColor =>
-      isDarkMode ? AppColors.mono90 : AppColors.mono0;
+      isDarkMode ? AppColors.roast90 : AppColors.mono0;
 
   Color get primaryTextColor =>
-      isDarkMode ? AppColors.mono20 : AppColors.mono100;
+      isDarkMode ? AppColors.porcelain : AppColors.roast100;
 
   Color get secondaryTextColor =>
-      isDarkMode ? AppColors.mono40 : AppColors.mono80;
+      isDarkMode ? AppColors.roast60 : AppColors.roast70;
 
-  Color get dividerColor => isDarkMode ? AppColors.mono80 : AppColors.mono20;
+  Color get dividerColor => isDarkMode ? AppColors.roast80 : AppColors.jade20;
 
-  ThemeData get lightTheme => ThemeData.light().copyWith(
-        scaffoldBackgroundColor: AppColors.mono0,
-        colorScheme: Theme.of(this).colorScheme.copyWith(
-              brightness: Brightness.light,
-              primary: AppColors.blueberry100,
-              error: AppColors.rambutan100,
-            ),
-        textTheme: Theme.of(this).textTheme.apply(
-              bodyColor: AppColors.mono100,
-            ),
+  /// Text and icons in the shop's green, readable on any background here.
+  Color get accentTextColor =>
+      isDarkMode ? AppColors.turmeric100 : AppColors.jade100;
+
+  /// Warnings, sold out, removing.
+  Color get alertTextColor =>
+      isDarkMode ? AppColors.brick60 : AppColors.brick100;
+
+  ThemeData get lightTheme => _buildTheme(
+        ColorScheme.fromSeed(
+          seedColor: AppColors.jade100,
+          primary: AppColors.jade100,
+          error: AppColors.brick100,
+          surface: AppColors.mono0,
+          surfaceContainer: AppColors.mono0,
+          surfaceContainerLow: AppColors.mono0,
+          onSurface: AppColors.roast100,
+        ),
       );
 
-  ThemeData get darkTheme => ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: AppColors.mono100,
-        colorScheme: Theme.of(this).colorScheme.copyWith(
-              brightness: Brightness.dark,
-              primary: AppColors.blueberry100,
-              error: AppColors.rambutan100,
-            ),
-        textTheme: Theme.of(this).textTheme.apply(
-              bodyColor: AppColors.mono20,
-            ),
+  ThemeData get darkTheme => _buildTheme(
+        ColorScheme.fromSeed(
+          seedColor: AppColors.jade100,
+          brightness: Brightness.dark,
+          primary: AppColors.turmeric100,
+          error: AppColors.brick60,
+          surface: AppColors.roast90,
+          surfaceContainer: AppColors.roast90,
+          surfaceContainerLow: AppColors.roast90,
+          onSurface: AppColors.porcelain,
+        ),
+      );
+
+  ThemeData _buildTheme(ColorScheme colorScheme) => ThemeData(
+        colorScheme: colorScheme,
+        scaffoldBackgroundColor: colorScheme.surface,
+        bottomSheetTheme: const BottomSheetThemeData(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+        ),
       );
 
   void showSuccessSnackBar(String text, {SnackBarAction? action}) {

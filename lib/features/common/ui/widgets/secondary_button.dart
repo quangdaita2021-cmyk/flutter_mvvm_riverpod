@@ -34,7 +34,7 @@ class SecondaryButton extends ConsumerWidget {
       height: 48,
       decoration: BoxDecoration(
         color: isEnable ? bgColor : AppColors.mono20,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isEnable ? txtColor : AppColors.mono20,
           width: 2,
@@ -42,7 +42,7 @@ class SecondaryButton extends ConsumerWidget {
       ),
       child: MaterialInkWell(
         onTap: isEnable ? onPressed : null,
-        radius: 24,
+        radius: 8,
         child: Container(
           width: double.infinity,
           alignment: Alignment.center,

@@ -8,6 +8,7 @@ class Routes {
   static const otp = '/otp';
   static const onboarding = '/onboarding';
   static const main = '/main';
+  static const coffeeOrder = '/coffeeOrder';
   static const accountInformation = '/accountInformation';
   static const appearances = '/appearances';
   static const languages = '/languages';
